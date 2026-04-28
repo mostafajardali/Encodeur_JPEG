@@ -3,8 +3,6 @@
 
 #include <stdint.h>
 
-/* ===== Structures ===== */
-
 typedef struct
 {
     int Y[8][8];
