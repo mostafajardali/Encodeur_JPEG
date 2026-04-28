@@ -4,6 +4,7 @@
 #include "string.h"
 #include <stdio.h>
 #include "ppm.h"
+#include "decoupage.h"
 
 
 
@@ -16,9 +17,27 @@ int main(int argc, char **argv)
 
     ImageYCbCr res = transformation(argv[1]);
 
+    int nb_bloc_x = (res.height +7)/8;
+    int nb_bloc_y = (res.width+7) /8;
+
+    MCU dec = decoupe(&res,0,0);
+
+    MCU dct = DCT(&dec);
+
+    for (int i = 0; i < 8; i++)
+    {
+        for (int j = 0; j < 8; j++)
+        {
+            printf("(%f,%f,%f) ",dct.bloc[i][j].Y,dct.bloc[i][j].Cb,dct.bloc[i][j].Cr);
+        }
+        
+    }
+    
+    
+
    
 
-    printf("Transformation réussie\n");
+    
 
    
     
