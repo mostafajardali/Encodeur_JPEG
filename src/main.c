@@ -20,7 +20,8 @@ int main(int argc, char **argv)
 
     printf("Transformation réussie\n");
 
-    printf("le width est : %d \n",res.width);
+   
+    
 
     return EXIT_SUCCESS;
 }

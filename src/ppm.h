@@ -12,8 +12,6 @@ typedef struct
     uint8_t B;
 }RGB;
 
-
-
 typedef struct 
 {
     double Y;
@@ -21,11 +19,10 @@ typedef struct
     double Cr;
 }YCbCr;
 
-
 typedef struct {
     int width;
     int height;
-    YCbCr **pixels;
+    YCbCr *pixels;
 } ImageYCbCr;
 
 ImageYCbCr transformation(char* image);
