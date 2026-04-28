@@ -6,7 +6,7 @@
 #include "DCT.h"
 #include "ppm.h"
 
-float C(int n)
+double C(int n)
 {
     if (n == 0)
     {

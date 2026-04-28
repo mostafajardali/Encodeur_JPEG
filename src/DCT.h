@@ -4,7 +4,7 @@
 #include <stdint.h>
 #include "decoupage.h"
 
-float C(int n);
+double C(int n);
 
 YCbCr DCT(MCU *mcu, int i, int j);
 
