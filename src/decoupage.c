@@ -6,8 +6,8 @@
 #include <stdbool.h>
 #include "ppm.h"
 
-Block decoupe(ImageYCbCr image,int bloc_x,int bloc_y,choix c){
-    Block res;
+MCU decoupe(ImageYCbCr image,int bloc_x,int bloc_y,choix c){
+    MCU res;
 
     for (int i = 0; i < 8; i++)
     {
@@ -26,18 +26,13 @@ Block decoupe(ImageYCbCr image,int bloc_x,int bloc_y,choix c){
                 y = image.height-1;
             }
             
+        
             
-
-            if (c==CY)
-            {
-                res.bloc[i][j]=image.pixels[y*image.width+x].Y;
-            }else if (c==Cb)
-            {
-                 res.bloc[i][j]=image.pixels[y*image.width+x].Cb;
-            }else if (c==Cr)
-            {
-                 res.bloc[i][j]=image.pixels[y*image.width+x].Cr;
-            }
+                res.bloc[i][j].Y=image.pixels[y*image.width+x].Y;
+                res.bloc[i][j].Cb=image.pixels[y*image.width+x].Cb;
+                res.bloc[i][j].Cr=image.pixels[y*image.width+x].Cr;
+       
+            
         
 
         }

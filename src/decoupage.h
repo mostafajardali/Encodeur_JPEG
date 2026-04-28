@@ -1,20 +1,14 @@
 #ifndef _DECOUPAGE_H_
 #define _DECOUPAGE_H_
 
+#include "ppm.h"
 
 typedef struct 
 {
-    double bloc[8][8];
-}Block;
+    YCbCr bloc[8][8];
 
+}MCU;
 
-typedef enum{
-    CY=1,
-    Cb,
-    Cr
-
-
-}choix;
 
 
 #endif 
