@@ -4,14 +4,13 @@
 #include <stdint.h>
 #include "ppm.h"
 
-typedef struct 
+typedef struct
 {
-    YCbCr bloc[8][8];
+    double Y[8][8];
+    double Cb[8][8];
+    double Cr[8][8];
 } MCU;
 
 MCU decoupe(ImageYCbCr *image, int bloc_x, int bloc_y);
-double C(int i);
-double* sum(int x, MCU *res, int i, int j);
-MCU DCT(MCU *res);
 
 #endif
