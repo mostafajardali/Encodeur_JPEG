@@ -8,7 +8,10 @@
 #include "math.h"
 #include "zigzag.h"
 #include "quantificateur.h"
+#include "RLE.h"
 
+static int  bloc_prec=0;
+static int  bloc_prec1=0;
 
 int main(int argc, char **argv)
 {
@@ -18,9 +21,33 @@ int main(int argc, char **argv)
         return EXIT_FAILURE;
     }
 
+    
+
     ImageYCbCr res = transformation(argv[1]);
     MCU azouz = decoupe(&res, 0, 0);
     MCU *obaida = DCT_generale(&azouz);
+
+    int nb_bloc_x = (res.width + 7) / 8;
+    int nb_bloc_y = (res.height + 7) / 8;
+
+    for (int y = 0; y < nb_bloc_y; y++)
+    {
+        for (int x = 0; x < nb_bloc_x; x++)
+        {
+            MCU azouz = decoupe(&res, x, y);
+            MCU *obaida = DCT_generale(&azouz);
+            format_zigzag mostafa=zig_zag(obaida);
+            mostafa=quantification(mostafa);
+            bloc_prec1=mostafa.Y[0];
+            
+            DC (&mostafa, bloc_prec);
+           bloc_prec=bloc_prec1;
+
+        }
+
+        
+    }
+    
 
     for (int i = 0; i < 8; i++)
     {
