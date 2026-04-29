@@ -8,10 +8,12 @@
 #include "math.h"
 #include "zigzag.h"
 #include "quantificateur.h"
-#include "RLE.h"
+
+#include "huffman.h"
+#include "htables.h"
 
 static int  bloc_prec=0;
-static int  bloc_prec1=0;
+
 
 int main(int argc, char **argv)
 {
@@ -27,25 +29,38 @@ int main(int argc, char **argv)
     MCU azouz = decoupe(&res, 0, 0);
     MCU *obaida = DCT_generale(&azouz);
 
-    int nb_bloc_x = (res.width + 7) / 8;
-    int nb_bloc_y = (res.height + 7) / 8;
+    // int nb_bloc_x = (res.width + 7) / 8;
+    // int nb_bloc_y = (res.height + 7) / 8;
 
-    for (int y = 0; y < nb_bloc_y; y++)
-    {
-        for (int x = 0; x < nb_bloc_x; x++)
-        {
-            MCU azouz = decoupe(&res, x, y);
-            MCU *obaida = DCT_generale(&azouz);
-            format_zigzag mostafa=zig_zag(obaida);
-            mostafa=quantification(mostafa);
-            bloc_prec1=mostafa.Y[0];
+    HuffCode huff_DC_Y[256] = {0};
+
+    build_huffman_table(
+        huff_DC_Y,
+        htables_nb_symb_per_lengths[0][0], // DC, Y
+        htables_symbols[0][0]              // DC, Y
+    );
+
+    for (int y = 0; y < 1; y++) {
+        for (int x = 0; x < 1; x++) {
+
+            MCU bloc = decoupe(&res, x, y);
+            MCU *dct = DCT_generale(&bloc);
+
+            format_zigzag zz = zig_zag(dct);
+            zz = quantification(zz);
+
+            int dc = (int)zz.Y[0];
+
+           
+
+            printf("Bloc (%d,%d): ", x, y);
+            encode_DC(dc, &bloc_prec, huff_DC_Y);
             
-            DC (&mostafa, bloc_prec);
-           bloc_prec=bloc_prec1;
 
+
+
+            free(dct);
         }
-
-        
     }
     
 
