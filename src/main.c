@@ -15,14 +15,16 @@
 #include "AC.h"
 
 
-static int  bloc_prec=0;
+int pred_Y = 0;
+int pred_Cb = 0;
+int pred_Cr = 0;
 
 int p6=0;
 
 
 int main(int argc, char **argv)
 {
-    printf("azzoozozozooozo");
+    
     if (argc != 2)
     {
         fprintf(stderr, "Usage: %s image.ppm\n", argv[0]);
@@ -37,8 +39,8 @@ int main(int argc, char **argv)
     // MCU azouz = decoupe(&res, 0, 0);
     // MCU *obaida = DCT_generale(&azouz);
 
-    // int nb_bloc_x = (res.width + 7) / 8;
-    // int nb_bloc_y = (res.height + 7) / 8;
+     int nb_bloc_x = (res.width + 7) / 8;
+     int nb_bloc_y = (res.height + 7) / 8;
 
     HuffCode huff_DC_Y[256] = {0};
     HuffCode huff_AC_Y[256] = {0};
@@ -88,8 +90,8 @@ int main(int argc, char **argv)
         htables_symbols[1][1]              // AC, cbcrY
     );
 
-    for (int y = 0; y < 1; y++) {
-        for (int x = 0; x < 1; x++) {
+    for (int y = 0; y < nb_bloc_y; y++) {
+        for (int x = 0; x < nb_bloc_x; x++) {
 
             MCU bloc = decoupe(&res, x, y);
             MCU *dct = DCT_generale(&bloc);
@@ -97,19 +99,23 @@ int main(int argc, char **argv)
             format_zigzag zz = zig_zag(dct);
             zz = quantification(zz);
 
-            int dc = (int)zz.Y[0];
-           
-            encode_DC( dc,&bloc_prec,huff_DC_Y,&flux);
-
-            encode_AC(zz,huff_AC_Y,&flux);
-            encode_DC( dc,&bloc_prec,huff_DC_CbCr,&flux);
-
-            encode_AC(zz,huff_AC_CbCr,&flux);
             
-        }
-    }
+           
+    encode_DC((int)zz.Y[0],  &pred_Y,  huff_DC_Y,    &flux);
+    encode_AC(zz.Y,          huff_AC_Y,              &flux);
 
+    if (p6) {
+        encode_DC((int)zz.cB[0], &pred_Cb, huff_DC_CbCr, &flux);
+        encode_AC(zz.cB,         huff_AC_CbCr,           &flux);
+
+        encode_DC((int)zz.cR[0], &pred_Cr, huff_DC_CbCr, &flux);
+        encode_AC(zz.cR,         huff_AC_CbCr,           &flux);
+    }
     
+        }
+        
+    }
+    flush_bitstream(&flux);
     ecrire_EOI(out);
 
     fclose(out);

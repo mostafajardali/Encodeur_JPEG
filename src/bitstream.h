@@ -17,4 +17,7 @@ void init_bitstream(FILE *fichier,bs *modif);
 
 void ecriture_flux(uint16_t entree,uint8_t len,bs *modif);
 
+
+void flush_bitstream(bs *modif);
+
 #endif

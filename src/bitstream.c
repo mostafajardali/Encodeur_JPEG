@@ -28,3 +28,17 @@ void ecriture_flux(uint16_t entree, uint8_t len, bs *modif)
         }
     }
 }
+void flush_bitstream(bs *modif)
+{
+    if (modif->nb_bit > 0) {
+        modif->byte <<= (8 - modif->nb_bit);
+        fputc(modif->byte, modif->file);
+
+        if (modif->byte == 0xFF) {
+            fputc(0x00, modif->file);
+        }
+
+        modif->nb_bit = 0;
+        modif->byte = 0;
+    }
+}

@@ -6,6 +6,6 @@
 #include "huffman.h"
 #include "bitstream.h"
 
-void encode_AC(format_zigzag T, HuffCode table_AC[256],bs *flux);
+void encode_AC(double T[64], HuffCode table_AC[256],bs *flux);
 
 #endif

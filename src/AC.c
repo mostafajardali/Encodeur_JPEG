@@ -4,20 +4,20 @@
 #include <stdio.h>
 #include "bitstream.h"
 
-void encode_AC(format_zigzag T, HuffCode table_AC[256],bs *flux)
+void encode_AC(double T[64], HuffCode table_AC[256],bs *flux)
 {
     int nb_zeros = 0;
 
     for (int i = 1; i < 64; i++)
     {
-        int coeff = (int)T.Y[i];
+        int coeff = (int)T[i];
 
         if (coeff == 0)
         {
             int all_zero = 1;
 
             for (int k = i; k < 64; k++) {
-                if (T.Y[k] != 0) {
+                if (T[k] != 0) {
                     all_zero = 0;
                     break;
                 }
