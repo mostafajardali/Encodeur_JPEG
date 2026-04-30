@@ -6,6 +6,8 @@
 #include "DCT.h"
 #include "ppm.h"
 
+#define PI 3.14159265358979323846
+
 double C(int n)
 {
     if (n == 0)
@@ -24,9 +26,9 @@ YCbCr DCT(MCU *mcu, int i, int j)
     {
         for (int y = 0; y < 8; y++)
         {
-            r.Y = r.Y + (mcu->Y[x][y] - 128) * cos((2 * x + 1) * i * M_PI / 16) * cos((2 * y + 1) * j * M_PI / 16);
-            r.Cb = r.Cb + (mcu->Cb[x][y] - 128) * cos((2 * x + 1) * i * M_PI / 16) * cos((2 * y + 1) * j * M_PI / 16);
-            r.Cr = r.Cr + (mcu->Cr[x][y] - 128) * cos((2 * x + 1) * i * M_PI / 16) * cos((2 * y + 1) * j * M_PI / 16);
+            r.Y = r.Y + (mcu->Y[x][y] - 128) * cos((2 * x + 1) * i * PI / 16) * cos((2 * y + 1) * j * PI / 16);
+            r.Cb = r.Cb + (mcu->Cb[x][y] - 128) * cos((2 * x + 1) * i * PI / 16) * cos((2 * y + 1) * j * PI / 16);
+            r.Cr = r.Cr + (mcu->Cr[x][y] - 128) * cos((2 * x + 1) * i * PI / 16) * cos((2 * y + 1) * j * PI / 16);
         }
     }
 
