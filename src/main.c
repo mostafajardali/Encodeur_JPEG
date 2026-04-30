@@ -8,36 +8,84 @@
 #include "math.h"
 #include "zigzag.h"
 #include "quantificateur.h"
-
+#include "bitstream.h"
 #include "huffman.h"
 #include "htables.h"
+#include "jpeg_entree.h"
+#include "AC.h"
+
 
 static int  bloc_prec=0;
+
+int p6=0;
 
 
 int main(int argc, char **argv)
 {
+    printf("azzoozozozooozo");
     if (argc != 2)
     {
         fprintf(stderr, "Usage: %s image.ppm\n", argv[0]);
         return EXIT_FAILURE;
     }
 
+    FILE *out=fopen("resultat.jpg","wb");
+
     
 
-    ImageYCbCr res = transformation(argv[1]);
-    MCU azouz = decoupe(&res, 0, 0);
-    MCU *obaida = DCT_generale(&azouz);
+    ImageYCbCr res = transformation(argv[1],&p6);
+    // MCU azouz = decoupe(&res, 0, 0);
+    // MCU *obaida = DCT_generale(&azouz);
 
     // int nb_bloc_x = (res.width + 7) / 8;
     // int nb_bloc_y = (res.height + 7) / 8;
 
     HuffCode huff_DC_Y[256] = {0};
+    HuffCode huff_AC_Y[256] = {0};
+
+    HuffCode huff_DC_CbCr[256] = {0};
+    HuffCode huff_AC_CbCr[256] = {0};
+
+    ecrire_SOI(out);
+
+    ecrire_APP0(out);
+
+    ecrire_DQT(out );
+
+    ecrire_SOFO(out, res.height, res.width,  p6);
+
+    ecrire_DHT(out,  p6);
+
+    ecrire_SOS(out,  p6);
+
+    bs flux;
+
+    init_bitstream(out,&flux);
+
+     
+
+  
 
     build_huffman_table(
         huff_DC_Y,
         htables_nb_symb_per_lengths[0][0], // DC, Y
         htables_symbols[0][0]              // DC, Y
+    );
+
+    build_huffman_table(
+        huff_AC_Y,
+        htables_nb_symb_per_lengths[1][0], // AC, Y
+        htables_symbols[1][0]              // AC, Y
+    );
+    build_huffman_table(
+        huff_DC_CbCr,
+        htables_nb_symb_per_lengths[0][1], // DC, cbcr
+        htables_symbols[0][1]              // DC, cbcr
+    );
+    build_huffman_table(
+        huff_AC_CbCr,
+        htables_nb_symb_per_lengths[1][1], // AC, cbcr
+        htables_symbols[1][1]              // AC, cbcrY
     );
 
     for (int y = 0; y < 1; y++) {
@@ -50,49 +98,52 @@ int main(int argc, char **argv)
             zz = quantification(zz);
 
             int dc = (int)zz.Y[0];
-
            
+            encode_DC( dc,&bloc_prec,huff_DC_Y,&flux);
 
-            printf("Bloc (%d,%d): ", x, y);
-            encode_DC(dc, &bloc_prec, huff_DC_Y);
+            encode_AC(zz,huff_AC_Y,&flux);
+            encode_DC( dc,&bloc_prec,huff_DC_CbCr,&flux);
+
+            encode_AC(zz,huff_AC_CbCr,&flux);
             
-
-
-
-            free(dct);
         }
     }
+
+    
+    ecrire_EOI(out);
+
+    fclose(out);
     
 
-    for (int i = 0; i < 8; i++)
-    {
-        for (int j = 0; j < 8; j++)
-        {
-            int16_t val = (int16_t)round(obaida->Y[i][j]);
-            printf("%04x ", (uint16_t)val);
-        }
-        printf("\n");
-    }
-    format_zigzag mostafa=zig_zag(obaida);
+    // for (int i = 0; i < 8; i++)
+    // {
+    //     for (int j = 0; j < 8; j++)
+    //     {
+    //         int16_t val = (int16_t)round(obaida->Y[i][j]);
+    //         printf("%04x ", (uint16_t)val);
+    //     }
+    //     printf("\n");
+    // }
+    // format_zigzag mostafa=zig_zag(obaida);
 
-    for (int i = 0; i < 64; i++)
-    {
+    // for (int i = 0; i < 64; i++)
+    // {
         
-            int16_t val = (int16_t)round(mostafa.Y[i]);
-            printf("%04x ", (uint16_t)val);
+    //         int16_t val = (int16_t)round(mostafa.Y[i]);
+    //         printf("%04x ", (uint16_t)val);
         
-        printf("\n quantification \n ");
-    }
-    mostafa=quantification(mostafa);
-        for (int i = 0; i < 64; i++)
-    {
+    //     printf("\n quantification \n ");
+    // }
+    // mostafa=quantification(mostafa);
+    //     for (int i = 0; i < 64; i++)
+    // {
         
-            int16_t val = (int16_t)round(mostafa.Y[i]);
-            printf("%04x ", (uint16_t)val);
+    //         int16_t val = (int16_t)round(mostafa.Y[i]);
+    //         printf("%04x ", (uint16_t)val);
         
-        printf("\n");
-    }
-    printf("Transformation réussie\n");
+    //     printf("\n");
+    // }
+    // printf("Transformation réussie\n");
 
     return EXIT_SUCCESS;
 }

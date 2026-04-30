@@ -2,6 +2,7 @@
 #define JPEG_ENTREE_H
 
 #include <stdio.h>
+#include <stdint.h>
 
 void ecrire_SOI(FILE *fichier);
 

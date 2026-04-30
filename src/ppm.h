@@ -25,7 +25,7 @@ typedef struct {
     YCbCr *pixels;
 } ImageYCbCr;
 
-ImageYCbCr transformation(char* image);
+ImageYCbCr transformation(char* image, int *p6);
 
 
 #endif 

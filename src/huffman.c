@@ -2,13 +2,10 @@
 #include <stdlib.h>
 #include "huffman.h"
 #include <stdio.h>
+#include "bitstream.h"
 
-/*
- * Construction de la table Huffman
- * table : sortie (symbole -> code + longueur)
- * nb_lengths : nombre de symboles pour chaque longueur (1..16)
- * symbols : liste des symboles
- */
+
+
 void build_huffman_table(HuffCode table[256],
                          const uint8_t nb_lengths[16],
                          const uint8_t *symbols)
@@ -33,11 +30,11 @@ void build_huffman_table(HuffCode table[256],
     }
 }
 
-int magnitude(int n) {
+uint8_t magnitude(int n) {
     if (n == 0) return 0;
 
     int abs_n = abs(n);
-    int m = 0;
+    uint8_t m = 0;
 
     while (abs_n > 0) {
         abs_n >>= 1; 
@@ -47,11 +44,8 @@ int magnitude(int n) {
     return m;
 }
 
-/*
- * Calcul des bits d'amplitude
- * (partie après le Huffman)
- */
-uint16_t amplitude_bits(int value, int mag)
+
+uint16_t amplitude_bits(int value, uint8_t mag)
 {
     if (mag == 0)
         return 0;
@@ -62,9 +56,7 @@ uint16_t amplitude_bits(int value, int mag)
     return (uint16_t)(value + ((1 << mag) - 1));
 }
 
-/*
- * Encodage DC (Y, Cb ou Cr selon la table donnée)
- */
+
 
  void print_bits(uint16_t value, int length)
 {
@@ -72,7 +64,7 @@ uint16_t amplitude_bits(int value, int mag)
         printf("%d", (value >> i) & 1);
     }
 }
-void encode_DC(int dc, int *dc_prec, HuffCode table[256])
+void encode_DC(int dc, int *dc_prec, HuffCode table[256],bs *flux)
 {
     int delta = dc - *dc_prec;
 
@@ -81,6 +73,10 @@ void encode_DC(int dc, int *dc_prec, HuffCode table[256])
     HuffCode h = table[mag];
 
     uint16_t bits = amplitude_bits(delta, mag);
+
+    ecriture_flux(h.code,h.length,flux);
+
+    ecriture_flux(bits,mag,flux);
 
     printf("DC=%d delta=%d mag=%d | Huff=", dc, delta, mag);
     print_bits(h.code, h.length);

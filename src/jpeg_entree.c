@@ -1,10 +1,11 @@
-#include <stdlib.h>
+
 #include "string.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include "jpeg_entree.h"
 #include "qtables.h"
 #include "htables.h"
+#include <stdint.h>
 
 void ecrire_SOI(FILE *fichier){
     fputc(0xFF,fichier);

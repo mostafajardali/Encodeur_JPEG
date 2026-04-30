@@ -2,9 +2,9 @@
 #include "quantificateur.h"
 #include "huffman.h"
 #include <stdio.h>
+#include "bitstream.h"
 
-
-void encode_AC(format_zigzag T, HuffCode table_AC[256])
+void encode_AC(format_zigzag T, HuffCode table_AC[256],bs *flux)
 {
     int nb_zeros = 0;
 
@@ -27,6 +27,7 @@ void encode_AC(format_zigzag T, HuffCode table_AC[256])
             {
                 HuffCode h = table_AC[0x00]; // EOB
                 print_bits(h.code, h.length);
+                ecriture_flux(h.code,h.length,flux);
                 break;
             }
 
@@ -36,6 +37,7 @@ void encode_AC(format_zigzag T, HuffCode table_AC[256])
             {
                 HuffCode h = table_AC[0xF0]; // ZRL
                 print_bits(h.code, h.length);
+                ecriture_flux(h.code,h.length,flux);
                 nb_zeros = 0;
             }
         }
@@ -46,6 +48,8 @@ void encode_AC(format_zigzag T, HuffCode table_AC[256])
 
             HuffCode h = table_AC[symbol];
             uint16_t bits = amplitude_bits(coeff, m);
+            ecriture_flux(h.code,h.length,flux);
+            ecriture_flux(bits,m,flux);
 
             print_bits(h.code, h.length); // Huffman
             print_bits(bits, m);          // amplitude

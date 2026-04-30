@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <stdbool.h>
 
-ImageYCbCr transformation(char *image)
+ImageYCbCr transformation(char *image, int *p6)
 {
     FILE *file = fopen(image, "rb");
 
@@ -37,6 +37,7 @@ ImageYCbCr transformation(char *image)
 
     if (est_p6)
     {
+        *p6=1;
         for (int i = 0; i < img.height * img.width; i++)
         {
 
