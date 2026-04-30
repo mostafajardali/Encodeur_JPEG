@@ -5,6 +5,6 @@
 #include "quantificateur.h"
 #include "huffman.h"
 
-uint64_t *encode_AC(format_zigzag T);
+void encode_AC(format_zigzag T, HuffCode table_AC[256]);
 
 #endif

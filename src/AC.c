@@ -1,35 +1,41 @@
 #include "huffman.h"
 #include "quantificateur.h"
 #include "huffman.h"
+#include <stdio.h>
 
-uint64_t *encode_AC(format_zigzag T)
+
+void encode_AC(format_zigzag T, HuffCode table_AC[256])
 {
-    uint64_t *res = malloc(64 * sizeof(uint64_t));
-    int s = 0;
     int nb_zeros = 0;
 
     for (int i = 1; i < 64; i++)
     {
-        int coeff = T.Y[i];
+        int coeff = (int)T.Y[i];
 
         if (coeff == 0)
         {
             int all_zero = 1;
-            for (int k = i; k < 64; k++)
-                if (T.Y[k] != 0)
-                {
+
+            for (int k = i; k < 64; k++) {
+                if (T.Y[k] != 0) {
                     all_zero = 0;
                     break;
                 }
+            }
+
             if (all_zero)
             {
-                res[s++] = 0x00;
+                HuffCode h = table_AC[0x00]; // EOB
+                print_bits(h.code, h.length);
                 break;
             }
+
             nb_zeros++;
+
             if (nb_zeros == 16)
             {
-                res[s++] = 0xF0;
+                HuffCode h = table_AC[0xF0]; // ZRL
+                print_bits(h.code, h.length);
                 nb_zeros = 0;
             }
         }
@@ -37,9 +43,16 @@ uint64_t *encode_AC(format_zigzag T)
         {
             int m = magnitude(coeff);
             uint8_t symbol = (nb_zeros << 4) | m;
-            res[s++] = symbol;
+
+            HuffCode h = table_AC[symbol];
+            uint16_t bits = amplitude_bits(coeff, m);
+
+            print_bits(h.code, h.length); // Huffman
+            print_bits(bits, m);          // amplitude
+
             nb_zeros = 0;
         }
     }
-    return res;
+
+    printf("\n");
 }
