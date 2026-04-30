@@ -82,17 +82,17 @@ void encode_DC(int dc, int *dc_prec, HuffCode table[256])
 
     uint16_t bits = amplitude_bits(delta, mag);
 
-printf("DC=%d delta=%d mag=%d | Huff=", dc, delta, mag);
-print_bits(h.code, h.length);
+    printf("DC=%d delta=%d mag=%d | Huff=", dc, delta, mag);
+    print_bits(h.code, h.length);
 
-printf(" | amplitude=");
-print_bits(bits, mag);
+    printf(" | amplitude=");
+    print_bits(bits, mag);
 
-printf(" | resultat=");
-print_bits(h.code, h.length);
-print_bits(bits, mag);
+    printf(" | resultat=");
+    print_bits(h.code, h.length);
+    print_bits(bits, mag);
 
-printf("\n");
+    printf("\n");
 
     *dc_prec = dc;
 }

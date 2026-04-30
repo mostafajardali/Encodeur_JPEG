@@ -1,5 +1,6 @@
 #ifndef ZIGZAG_H
 #define ZIGZAG_H
+#include "decoupage.h"
 
 typedef struct 
 {
@@ -7,7 +8,7 @@ typedef struct
     double cB[64];
     double cR[64];
 }format_zigzag;
-
+format_zigzag zig_zag(MCU *mcu);
 static const int zigzag[64][2] = {
     {0,0},
     {0,1}, {1,0},

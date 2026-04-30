@@ -7,7 +7,7 @@ typedef struct {
     uint16_t code;
     uint8_t length;
 } HuffCode;
-
+int magnitude(int n);
 void build_huffman_table(HuffCode table[256],
                          const uint8_t nb_lengths[16],
                          const uint8_t *symbols);
