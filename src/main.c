@@ -1,5 +1,5 @@
 #include <stdlib.h>
-#include "qtables.h"
+#include "../include/qtables.h"
 #include "string.h"
 #include <stdio.h>
 #include "ppm.h"
@@ -10,7 +10,7 @@
 #include "quantificateur.h"
 #include "bitstream.h"
 #include "huffman.h"
-#include "htables.h"
+#include "../include/htables.h"
 #include "jpeg_entree.h"
 #include "AC.h"
 
@@ -31,7 +31,7 @@ int main(int argc, char **argv)
         return EXIT_FAILURE;
     }
 
-    FILE *out=fopen("resultat.jpg","wb");
+    FILE *out=fopen("resultat.jpeg","wb");
 
     
 

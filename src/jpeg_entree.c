@@ -3,8 +3,8 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include "jpeg_entree.h"
-#include "qtables.h"
-#include "htables.h"
+#include "../include/qtables.h"
+#include "../include/htables.h"
 #include <stdint.h>
 
 void ecrire_SOI(FILE *fichier){
