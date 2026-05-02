@@ -8,6 +8,9 @@
 
 #define PI 3.14159265358979323846
 
+double tab_cos_a[8];
+double tab_cos_b[8];
+
 double C(int n)
 {
     if (n == 0)
@@ -22,13 +25,20 @@ YCbCr DCT(MCU *mcu, int i, int j)
 
     YCbCr r = {0, 0, 0};
 
+    for (int z = 0; z < 8; z++)
+    {
+        tab_cos_a[z]=cos((2 * z + 1) * i * PI / 16); 
+        tab_cos_b[z]=cos((2 * z + 1) * j * PI / 16);
+    }
+    
+
     for (int x = 0; x < 8; x++)
     {
         for (int y = 0; y < 8; y++)
         {
-            r.Y = r.Y + (mcu->Y[x][y] - 128) * cos((2 * x + 1) * i * PI / 16) * cos((2 * y + 1) * j * PI / 16);
-            r.Cb = r.Cb + (mcu->Cb[x][y] - 128) * cos((2 * x + 1) * i * PI / 16) * cos((2 * y + 1) * j * PI / 16);
-            r.Cr = r.Cr + (mcu->Cr[x][y] - 128) * cos((2 * x + 1) * i * PI / 16) * cos((2 * y + 1) * j * PI / 16);
+            r.Y = r.Y + (mcu->Y[x][y] - 128) * tab_cos_a[x] * tab_cos_b[y];
+            r.Cb = r.Cb + (mcu->Cb[x][y] - 128) * tab_cos_a[x]  * tab_cos_b[y];
+            r.Cr = r.Cr + (mcu->Cr[x][y] - 128) *  tab_cos_a[x]  * tab_cos_b[y];
         }
     }
 
