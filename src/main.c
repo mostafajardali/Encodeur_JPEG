@@ -23,60 +23,113 @@ int pred_Cr = 0;
 
 int p6 = 0;
 
-Mode lire_mode_sample(int argc, char **argv)
+typedef struct
 {
-    /*
-        Mode par défaut si l'utilisateur ne donne rien :
-        4:2:0 = h2v2
-    */
-    Mode mode = echant_420;
+    char *input_path;
+    char *output_path;
+    Mode mode;
+} Options;
 
-    for (int i = 2; i < argc; i++)
+static void afficher_aide(char *prog)
+{
+    printf("Usage: %s [--outfile=sortie.jpg] [--sample=h1v1|h2v1|h2v2] image.pgm/image.ppm\n", prog);
+    printf("Options:\n");
+    printf("  --help                 Affiche cette aide\n");
+    printf("  --outfile=FICHIER      Choisit le fichier JPEG de sortie\n");
+    printf("  --sample=h1v1          Sous-echantillonnage 4:4:4\n");
+    printf("  --sample=h2v1          Sous-echantillonnage 4:2:2\n");
+    printf("  --sample=h2v2          Sous-echantillonnage 4:2:0\n");
+}
+
+static Options lire_options(int argc, char **argv)
+{
+    Options opt;
+
+    opt.input_path = NULL;
+    opt.output_path = "resultat.jpeg";
+    opt.mode = echant_420;
+
+    for (int i = 1; i < argc; i++)
     {
-        if (strcmp(argv[i], "--sample=1x1,1x1,1x1") == 0)
+        if (strcmp(argv[i], "--help") == 0)
         {
-            mode = echant_444;
+            afficher_aide(argv[0]);
+            exit(EXIT_SUCCESS);
         }
-        else if (strcmp(argv[i], "--sample=2x1,1x1,1x1") == 0)
+        else if (strncmp(argv[i], "--outfile=", 10) == 0)
         {
-            mode = echant_422;
+            opt.output_path = argv[i] + 10;
+
+            if (opt.output_path[0] == '\0')
+            {
+                fprintf(stderr, "Erreur : --outfile ne peut pas etre vide\n");
+                exit(EXIT_FAILURE);
+            }
         }
-        else if (strcmp(argv[i], "--sample=2x2,1x1,1x1") == 0)
+        else if (strcmp(argv[i], "--sample=h1v1") == 0 ||
+                 strcmp(argv[i], "--sample=1x1,1x1,1x1") == 0)
         {
-            mode = echant_420;
+            opt.mode = echant_444;
+        }
+        else if (strcmp(argv[i], "--sample=h2v1") == 0 ||
+                 strcmp(argv[i], "--sample=2x1,1x1,1x1") == 0)
+        {
+            opt.mode = echant_422;
+        }
+        else if (strcmp(argv[i], "--sample=h2v2") == 0 ||
+                 strcmp(argv[i], "--sample=2x2,1x1,1x1") == 0)
+        {
+            opt.mode = echant_420;
+        }
+        else if (argv[i][0] == '-')
+        {
+            fprintf(stderr, "Option inconnue : %s\n", argv[i]);
+            fprintf(stderr, "Options possibles : --outfile=sortie.jpg, --sample=h1v1, --sample=h2v1, --sample=h2v2\n");
+            exit(EXIT_FAILURE);
         }
         else
         {
-            fprintf(stderr, "Option inconnue : %s\n", argv[i]);
-            fprintf(stderr, "Options possibles : --sample=h1v1, --sample=h2v1, --sample=h2v2\n");
-            exit(EXIT_FAILURE);
+            if (opt.input_path != NULL)
+            {
+                fprintf(stderr, "Erreur : plusieurs fichiers d'entree donnes\n");
+                exit(EXIT_FAILURE);
+            }
+
+            opt.input_path = argv[i];
         }
     }
 
-    return mode;
+    if (opt.input_path == NULL)
+    {
+        afficher_aide(argv[0]);
+        exit(EXIT_FAILURE);
+    }
+
+    return opt;
 }
 
 int main(int argc, char **argv)
 {
     if (argc < 2)
     {
-        fprintf(stderr, "Usage: %s image.ppm [--sample=h1v1|h2v1|h2v2]\n", argv[0]);
+        afficher_aide(argv[0]);
         return EXIT_FAILURE;
     }
 
     clock_t debut = clock();
 
-    Mode mode = lire_mode_sample(argc, argv);
+    Options opt = lire_options(argc, argv);
+    Mode mode = opt.mode;
 
-    FILE *out = fopen("resultat.jpeg", "wb");
+    FILE *out = fopen(opt.output_path, "wb");
 
     if (out == NULL)
     {
-        fprintf(stderr, "Erreur : impossible d'ouvrir resultat.jpeg\n");
+        perror("Erreur : impossible d'ouvrir le fichier de sortie");
         return EXIT_FAILURE;
     }
 
-    ImageYCbCr res = transformation(argv[1], &p6);
+    ImageYCbCr res = transformation(opt.input_path, &p6);
 
     /*
         Si l'image est P5, elle est en niveaux de gris.
@@ -109,6 +162,7 @@ int main(int argc, char **argv)
     {
         fprintf(stderr, "Mode d'echantillonnage inconnu\n");
         fclose(out);
+        free(res.pixels);
         return EXIT_FAILURE;
     }
 
@@ -222,6 +276,8 @@ int main(int argc, char **argv)
     {
         printf("Image P5 : niveaux de gris, pas d'echantillonnage couleur\n");
     }
+
     free(res.pixels);
+
     return EXIT_SUCCESS;
 }
