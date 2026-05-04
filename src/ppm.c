@@ -17,7 +17,12 @@ ImageYCbCr transformation(char *image, int *p6)
     char p[3];
 
     int maxval;
-    fscanf(file, "%2s", p);
+   
+    if ( fscanf(file, "%2s", p) != 1) {
+        fprintf(stderr, "Erreur \n");
+        exit(EXIT_FAILURE);
+    }
+    
     bool est_p6 = strcmp(p, "P6") == 0;
     bool est_p5 = strcmp(p, "P5") == 0;
 
@@ -29,8 +34,16 @@ ImageYCbCr transformation(char *image, int *p6)
 
     ImageYCbCr img;
 
-    fscanf(file, "%d %d", &img.width, &img.height);
-    fscanf(file, "%d", &maxval);
+    
+    if (fscanf(file, "%d %d", &img.width, &img.height) != 1) {
+        fprintf(stderr, "Erreur \n");
+        exit(EXIT_FAILURE);
+    }
+
+    if (fscanf(file, "%d", &maxval) != 1) {
+        fprintf(stderr, "Erreur \n");
+        exit(EXIT_FAILURE);
+    }
     fgetc(file);
 
     YCbCr *res = malloc(sizeof(YCbCr) * img.height * img.width);
@@ -43,7 +56,10 @@ ImageYCbCr transformation(char *image, int *p6)
 
             RGB pixel;
 
-            fread(&pixel, sizeof(RGB), 1, file);
+            if (fread(&pixel, sizeof(RGB), 1, file) != 1) {
+                 fprintf(stderr, "Erreur \n");
+                 exit(EXIT_FAILURE);
+            }
 
             res[i].Y = 0.299 * pixel.R + 0.587 * pixel.G + 0.114 * pixel.B;
             res[i].Cb = -0.1687 * pixel.R - 0.3313 * pixel.G + 0.5 * pixel.B + 128;
@@ -56,8 +72,10 @@ ImageYCbCr transformation(char *image, int *p6)
         {
 
             uint8_t pixel;
-
-            fread(&pixel, 1, 1, file);
+            if ( fread(&pixel, 1, 1, file) != 1) {
+                fprintf(stderr, "Erreur \n");
+                 exit(EXIT_FAILURE);
+            }
             res[i].Cb = 128;
             res[i].Cr = 128;
 
