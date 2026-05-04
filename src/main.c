@@ -33,15 +33,15 @@ Mode lire_mode_sample(int argc, char **argv)
 
     for (int i = 2; i < argc; i++)
     {
-        if (strcmp(argv[i], "--sample=h1v1") == 0)
+        if (strcmp(argv[i], "--sample=1x1,1x1,1x1") == 0)
         {
             mode = echant_444;
         }
-        else if (strcmp(argv[i], "--sample=h2v1") == 0)
+        else if (strcmp(argv[i], "--sample=2x1,1x1,1x1") == 0)
         {
             mode = echant_422;
         }
-        else if (strcmp(argv[i], "--sample=h2v2") == 0)
+        else if (strcmp(argv[i], "--sample=2x2,1x1,1x1") == 0)
         {
             mode = echant_420;
         }
