@@ -35,7 +35,7 @@ ImageYCbCr transformation(char *image, int *p6)
     ImageYCbCr img;
 
     
-    if (fscanf(file, "%d %d", &img.width, &img.height) != 1) {
+    if (fscanf(file, "%d %d", &img.width, &img.height) != 2) {
         fprintf(stderr, "Erreur \n");
         exit(EXIT_FAILURE);
     }
@@ -68,6 +68,7 @@ ImageYCbCr transformation(char *image, int *p6)
     }
     else if (est_p5)
     {
+        *p6 = 0;
         for (int i = 0; i < img.height * img.width; i++)
         {
 
