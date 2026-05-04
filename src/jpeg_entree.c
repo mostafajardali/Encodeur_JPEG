@@ -99,7 +99,7 @@ void ecrire_SOFO(FILE *fichier, int height, int width, int p,Mode mode)
         fputc(0x03, fichier);
         
 
-         uint8_t y;
+         uint8_t y=0;
          if (mode == echant_444) {
             y = 0x11; // H=1, V=1
         } else if (mode == echant_422) {
