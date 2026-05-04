@@ -16,9 +16,9 @@ double C(int n)
 {
     if (n == 0)
     {
-        return 1 / sqrt(2);
+        return 1.0 / sqrt(2.0);
     }
-    return 1;
+    return 1.0;
 }
 
 CoeffDCT DCT(MCU *mcu, int i, int j,Mode mode)
@@ -28,8 +28,8 @@ CoeffDCT DCT(MCU *mcu, int i, int j,Mode mode)
 
     for (int z = 0; z < 8; z++)
     {
-        tab_cos_a[z]=cos((2 * z + 1) * i * PI / 16); 
-        tab_cos_b[z]=cos((2 * z + 1) * j * PI / 16);
+        tab_cos_a[z]=cos((2 * z + 1) * i * PI / 16.0); 
+        tab_cos_b[z]=cos((2 * z + 1) * j * PI / 16.0);
     }
     
 
@@ -39,21 +39,21 @@ CoeffDCT DCT(MCU *mcu, int i, int j,Mode mode)
         {
             for (int  b = 0; b < (int)mode; b++)
             {
-                r.Y[b] += (mcu->Y[b][x][y] - 128) * tab_cos_a[x] * tab_cos_b[y];
+                r.Y[b] += (mcu->Y[b][x][y] - 128.0) * tab_cos_a[x] * tab_cos_b[y];
             }
         
-            r.Cb = r.Cb + (mcu->Cb[x][y] - 128) * tab_cos_a[x]  * tab_cos_b[y];
-            r.Cr = r.Cr + (mcu->Cr[x][y] - 128) *  tab_cos_a[x]  * tab_cos_b[y];
+            r.Cb = r.Cb + (mcu->Cb[x][y] - 128.0) * tab_cos_a[x]  * tab_cos_b[y];
+            r.Cr = r.Cr + (mcu->Cr[x][y] - 128.0) *  tab_cos_a[x]  * tab_cos_b[y];
         }
     }
 
     for (int b = 0; b < (int)mode; b++)
     {
-        r.Y[b] = C(i) * C(j) * r.Y[b] / 4;
+        r.Y[b] = C(i) * C(j) * r.Y[b] / 4.0;
     }
     
-    r.Cb = C(i) * C(j) * r.Cb / 4;
-    r.Cr = C(i) * C(j) * r.Cr / 4;
+    r.Cb = C(i) * C(j) * r.Cb / 4.0;
+    r.Cr = C(i) * C(j) * r.Cr / 4.0;
 
     return r;
 }

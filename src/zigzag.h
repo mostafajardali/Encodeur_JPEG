@@ -8,7 +8,7 @@ typedef struct
     double Cb[64];
     double Cr[64];
 }format_zigzag;
+extern const int position[64];
 format_zigzag zig_zag(MCU *mcu,Mode mode);
-
 
 #endif

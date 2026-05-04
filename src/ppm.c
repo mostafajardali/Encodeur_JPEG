@@ -81,6 +81,9 @@ ImageYCbCr transformation(char *image, int *p6)
 
             res[i].Y = pixel;
         }
+    }else{
+        fprintf(stderr, "Erreur : format non supporte\n");
+        exit(EXIT_FAILURE);
     }
 
     fclose(file);

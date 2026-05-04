@@ -30,15 +30,15 @@ typedef struct
     Mode mode;
 } Options;
 
-static void afficher_aide(char *prog)
+static void afficher_aide(FILE *stream, char *prog)
 {
-    printf("Usage: %s [--outfile=sortie.jpg] [--sample=h1v1|h2v1|h2v2] image.pgm/image.ppm\n", prog);
-    printf("Options:\n");
-    printf("  --help                 Affiche cette aide\n");
-    printf("  --outfile=FICHIER      Choisit le fichier JPEG de sortie\n");
-    printf("  --sample=h1v1          Sous-echantillonnage 4:4:4\n");
-    printf("  --sample=h2v1          Sous-echantillonnage 4:2:2\n");
-    printf("  --sample=h2v2          Sous-echantillonnage 4:2:0\n");
+    fprintf(stream, "Usage: %s [--outfile=sortie.jpg] [--sample=h1v1|h2v1|h2v2] image.pgm/image.ppm\n", prog);
+    fprintf(stream, "Options:\n");
+    fprintf(stream, "  --help                 Affiche cette aide\n");
+    fprintf(stream, "  --outfile=FICHIER      Choisit le fichier JPEG de sortie\n");
+    fprintf(stream, "  --sample=h1v1          Sous-echantillonnage 4:4:4\n");
+    fprintf(stream, "  --sample=h2v1          Sous-echantillonnage 4:2:2\n");
+    fprintf(stream, "  --sample=h2v2          Sous-echantillonnage 4:2:0\n");
 }
 
 static Options lire_options(int argc, char **argv)
@@ -53,7 +53,7 @@ static Options lire_options(int argc, char **argv)
     {
         if (strcmp(argv[i], "--help") == 0)
         {
-            afficher_aide(argv[0]);
+            afficher_aide(stdout, argv[0]);
             exit(EXIT_SUCCESS);
         }
         else if (strncmp(argv[i], "--outfile=", 10) == 0)
@@ -101,7 +101,7 @@ static Options lire_options(int argc, char **argv)
 
     if (opt.input_path == NULL)
     {
-        afficher_aide(argv[0]);
+        afficher_aide(stdout, argv[0]);
         exit(EXIT_FAILURE);
     }
 
@@ -112,7 +112,7 @@ int main(int argc, char **argv)
 {
     if (argc < 2)
     {
-        afficher_aide(argv[0]);
+        afficher_aide(stdout, argv[0]);
         return EXIT_FAILURE;
     }
 

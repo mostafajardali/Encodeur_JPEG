@@ -8,7 +8,7 @@
 #include "zigzag.h"
 
 
-static const int zigzag[64] = {
+const int position[64] = {
     0,  1,  8, 16,  9,  2,  3, 10,
     17, 24, 32, 25, 18, 11,  4,  5,
     12, 19, 26, 33, 40, 48, 41, 34,
@@ -23,12 +23,11 @@ static const int zigzag[64] = {
 
 format_zigzag zig_zag(MCU *mcu,Mode mode)
 {
-    format_zigzag ret;
-
+    format_zigzag ret = {0};
     for (int  b = 0; b < (int)mode; b++)
     {
         for (int k = 0; k < 64; k++) {
-            int pos = zigzag[k];
+            int pos = position[k];
             int i = pos / 8;
             int j = pos % 8;
 
@@ -38,7 +37,7 @@ format_zigzag zig_zag(MCU *mcu,Mode mode)
     }
     
     for (int k = 0; k < 64; k++) {
-        int pos = zigzag[k];
+        int pos = position[k];
         int i = pos / 8;
         int j = pos % 8;
 
