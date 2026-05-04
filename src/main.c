@@ -30,15 +30,26 @@ typedef struct
     Mode mode;
 } Options;
 
-static void afficher_aide(FILE *stream, char *prog)
+static void afficher_aide_stdout(char *prog)
 {
-    fprintf(stream, "Usage: %s [--outfile=sortie.jpg] [--sample=h1v1|h2v1|h2v2] image.pgm/image.ppm\n", prog);
-    fprintf(stream, "Options:\n");
-    fprintf(stream, "  --help                 Affiche cette aide\n");
-    fprintf(stream, "  --outfile=FICHIER      Choisit le fichier JPEG de sortie\n");
-    fprintf(stream, "  --sample=h1v1          Sous-echantillonnage 4:4:4\n");
-    fprintf(stream, "  --sample=h2v1          Sous-echantillonnage 4:2:2\n");
-    fprintf(stream, "  --sample=h2v2          Sous-echantillonnage 4:2:0\n");
+    printf("Usage: %s [--outfile=sortie.jpg] [--sample=h1v1|h2v1|h2v2] image.pgm/image.ppm\n", prog);
+    printf("Options:\n");
+    printf("  --help                 Affiche cette aide\n");
+    printf("  --outfile=FICHIER      Choisit le fichier JPEG de sortie\n");
+    printf("  --sample=h1v1          Sous-echantillonnage 4:4:4\n");
+    printf("  --sample=h2v1          Sous-echantillonnage 4:2:2\n");
+    printf("  --sample=h2v2          Sous-echantillonnage 4:2:0\n");
+}
+
+static void afficher_aide_stderr(char *prog)
+{
+    fprintf(stderr, "Usage: %s [--outfile=sortie.jpg] [--sample=h1v1|h2v1|h2v2] image.pgm/image.ppm\n", prog);
+    fprintf(stderr, "Options:\n");
+    fprintf(stderr, "  --help                 Affiche cette aide\n");
+    fprintf(stderr, "  --outfile=FICHIER      Choisit le fichier JPEG de sortie\n");
+    fprintf(stderr, "  --sample=h1v1          Sous-echantillonnage 4:4:4\n");
+    fprintf(stderr, "  --sample=h2v1          Sous-echantillonnage 4:2:2\n");
+    fprintf(stderr, "  --sample=h2v2          Sous-echantillonnage 4:2:0\n");
 }
 
 static Options lire_options(int argc, char **argv)
@@ -53,7 +64,7 @@ static Options lire_options(int argc, char **argv)
     {
         if (strcmp(argv[i], "--help") == 0)
         {
-            afficher_aide(stdout, argv[0]);
+            afficher_aide_stdout(argv[0]);
             exit(EXIT_SUCCESS);
         }
         else if (strncmp(argv[i], "--outfile=", 10) == 0)
@@ -101,7 +112,7 @@ static Options lire_options(int argc, char **argv)
 
     if (opt.input_path == NULL)
     {
-        afficher_aide(stdout, argv[0]);
+        afficher_aide_stderr(argv[0]);
         exit(EXIT_FAILURE);
     }
 
@@ -112,7 +123,7 @@ int main(int argc, char **argv)
 {
     if (argc < 2)
     {
-        afficher_aide(stdout, argv[0]);
+        afficher_aide_stderr(argv[0]);
         return EXIT_FAILURE;
     }
 
@@ -224,22 +235,12 @@ int main(int argc, char **argv)
 
             zz = quantification(zz, mode);
 
-            /*
-                Encodage des blocs Y.
-                mode = 1 pour h1v1
-                mode = 2 pour h2v1
-                mode = 4 pour h2v2
-            */
             for (int b = 0; b < (int)mode; b++)
             {
                 encode_DC((int)zz.Y[b][0], &pred_Y, huff_DC_Y, &flux);
                 encode_AC(zz.Y[b], huff_AC_Y, &flux);
             }
 
-            /*
-                Pour une image couleur P6 :
-                Cb et Cr sont encodés une seule fois par MCU.
-            */
             if (p6)
             {
                 encode_DC((int)zz.Cb[0], &pred_Cb, huff_DC_CbCr, &flux);
@@ -266,11 +267,17 @@ int main(int argc, char **argv)
     if (p6)
     {
         if (mode == echant_444)
+        {
             printf("Mode utilise : --sample=h1v1, donc 4:4:4\n");
+        }
         else if (mode == echant_422)
+        {
             printf("Mode utilise : --sample=h2v1, donc 4:2:2\n");
+        }
         else if (mode == echant_420)
+        {
             printf("Mode utilise : --sample=h2v2, donc 4:2:0\n");
+        }
     }
     else
     {
