@@ -24,6 +24,7 @@ double C(int n)
 CoeffDCT DCT(MCU *mcu, int i, int j,Mode mode)
 {
 
+    int mode_chosi=mode_y(mode);
     CoeffDCT r = {{0,0,0,0}, 0, 0};
 
     for (int z = 0; z < 8; z++)
@@ -37,7 +38,7 @@ CoeffDCT DCT(MCU *mcu, int i, int j,Mode mode)
     {
         for (int y = 0; y < 8; y++)
         {
-            for (int  b = 0; b < (int)mode; b++)
+            for (int  b = 0; b < mode_chosi; b++)
             {
                 r.Y[b] += (mcu->Y[b][x][y] - 128.0) * tab_cos_a[x] * tab_cos_b[y];
             }
@@ -47,7 +48,7 @@ CoeffDCT DCT(MCU *mcu, int i, int j,Mode mode)
         }
     }
 
-    for (int b = 0; b < (int)mode; b++)
+    for (int b = 0; b < mode_chosi; b++)
     {
         r.Y[b] = C(i) * C(j) * r.Y[b] / 4.0;
     }
@@ -68,7 +69,7 @@ MCU *DCT_generale(MCU *mcu,Mode mode)
         for (int j = 0; j < 8; j++)
         {
             CoeffDCT f = DCT(mcu, i, j,mode);
-            for (int b = 0; b < (int)mode; b++)
+            for (int b = 0; b < mode_chosi; b++)
             {
                  res->Y[b][i][j] = f.Y[b];
             }

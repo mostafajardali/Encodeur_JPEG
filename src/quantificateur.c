@@ -11,8 +11,8 @@
 
 format_zigzag quantification(format_zigzag zigzag,Mode mode){
     format_zigzag res = {0};
-
-    for (int b = 0; b < (int)mode; b++)
+    int mode_chosi=mode_y(mode);
+    for (int b = 0; b < mode_chosi; b++)
     {
         for (int i = 0; i < 64; i++)
         {

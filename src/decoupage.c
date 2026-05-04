@@ -5,11 +5,17 @@
 #include <stdbool.h>
 #include "ppm.h"
 
+int mode_y(Mode mode)
+{
+    if (mode == echant_444) return 1;
+    if (mode == echant_422) return 2;
+    if (mode == echant_420) return 4;
+    return 1;
+}
 
 MCU decoupe(ImageYCbCr *image, int bloc_x, int bloc_y, Mode mode)
 {
     MCU res;
-
     int nb_blocs_Y_x;
     int nb_blocs_Y_y;
 

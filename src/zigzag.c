@@ -23,8 +23,9 @@ const int position[64] = {
 
 format_zigzag zig_zag(MCU *mcu,Mode mode)
 {
+    int mode_choisi =mode_y(mode);
     format_zigzag ret = {0};
-    for (int  b = 0; b < (int)mode; b++)
+    for (int  b = 0; b < mode_choisi; b++)
     {
         for (int k = 0; k < 64; k++) {
             int pos = position[k];
