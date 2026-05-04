@@ -30,6 +30,24 @@ typedef struct
     int output_allocated;
 } Options;
 
+static int nb_blocs_Y(Mode mode)
+{
+    if (mode == echant_444)
+    {
+        return 1;
+    }
+    if (mode == echant_422)
+    {
+        return 2;
+    }
+    if (mode == echant_420)
+    {
+        return 4;
+    }
+
+    return 1;
+}
+
 static void afficher_aide_stdout(char *prog)
 {
     printf("Usage: %s [--outfile=sortie.jpg] [--sample=h1v1|h2v1|h2v2] image.pgm/image.ppm\n", prog);
@@ -97,7 +115,7 @@ static Options lire_options(int argc, char **argv)
     opt.output_path = NULL;
 
     /*
-        Mode par défaut attendu par la CI :
+        Mode par défaut attendu :
         1x1,1x1,1x1 = 4:4:4
     */
     opt.mode = echant_444;
@@ -143,12 +161,13 @@ static Options lire_options(int argc, char **argv)
             }
             else
             {
-                /*
-                    Ton encodeur ne gère pas encore tous les sous-échantillonnages.
-                    Pour éviter de planter avec les tests avancés, on accepte l'option
-                    et on encode en 4:4:4.
-                */
-                opt.mode = echant_444;
+                fprintf(stderr,
+                        "Erreur : sous-echantillonnage non supporte : %s\n",
+                        s);
+                fprintf(stderr,
+                        "Options supportees : --sample=1x1,1x1,1x1, --sample=2x1,1x1,1x1, --sample=2x2,1x1,1x1\n");
+
+                exit(EXIT_FAILURE);
             }
         }
         else if (argv[i][0] == '-')
@@ -213,7 +232,7 @@ int main(int argc, char **argv)
 
     /*
         Si l'image est P5, elle est en niveaux de gris.
-        Pas de Cb/Cr réel, donc on force h1v1.
+        Pas de vrai Cb/Cr, donc on force h1v1.
     */
     if (!p6)
     {
@@ -255,6 +274,8 @@ int main(int argc, char **argv)
 
     int nb_mcu_x = (res.width + mcu_width - 1) / mcu_width;
     int nb_mcu_y = (res.height + mcu_height - 1) / mcu_height;
+
+    int nb_y = nb_blocs_Y(mode);
 
     HuffCode huff_DC_Y[256] = {0};
     HuffCode huff_AC_Y[256] = {0};
@@ -326,7 +347,7 @@ int main(int argc, char **argv)
 
             zz = quantification(zz, mode);
 
-            for (int b = 0; b < (int)mode; b++)
+            for (int b = 0; b < nb_y; b++)
             {
                 encode_DC((int)zz.Y[b][0], &pred_Y, huff_DC_Y, &flux);
                 encode_AC(zz.Y[b], huff_AC_Y, &flux);
