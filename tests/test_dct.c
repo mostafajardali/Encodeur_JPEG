@@ -1,5 +1,5 @@
 #include "unity.h"
-#include "../src/DCT.h"
+#include "dct.h"
 
 void setUp(void) {
     // set stuff up here
