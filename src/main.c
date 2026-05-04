@@ -222,6 +222,6 @@ int main(int argc, char **argv)
     {
         printf("Image P5 : niveaux de gris, pas d'echantillonnage couleur\n");
     }
-
+    free(res.pixels);
     return EXIT_SUCCESS;
 }
