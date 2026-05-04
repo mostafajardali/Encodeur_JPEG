@@ -10,7 +10,7 @@ typedef enum
     echant_422=2,
     echant_420=4
 } Mode;
-int nb_blocs_Y(Mode mode);
+int mode_y(Mode mode);
 
 
 typedef struct
