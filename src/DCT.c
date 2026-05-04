@@ -61,7 +61,7 @@ CoeffDCT DCT(MCU *mcu, int i, int j,Mode mode)
 
 MCU *DCT_generale(MCU *mcu,Mode mode)
 {
-
+    int mode_chosi=mode_y(mode);
     MCU *res = calloc(1, sizeof(MCU));
 
     for (int i = 0; i < 8; i++)
