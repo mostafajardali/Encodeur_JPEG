@@ -2,8 +2,9 @@
 #define QUANTIFICATEUR_H
 
 #include "zigzag.h"
+#include "decoupage.h"
 
-format_zigzag quantification(format_zigzag zigzag);
+format_zigzag quantification(format_zigzag zigzag,Mode mode);
 
 
 #endif

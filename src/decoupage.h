@@ -6,9 +6,9 @@
 
 typedef enum
 {
-    echant_444,
-    echant_422,
-    echant_420
+    echant_444=1,
+    echant_422=2,
+    echant_420=4
 } Mode;
 
 typedef struct

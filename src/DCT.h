@@ -4,10 +4,17 @@
 #include <stdint.h>
 #include "decoupage.h"
 
+typedef struct 
+{
+    double Y[4];
+    double Cb;
+    double Cr;
+}CoeffDCT;
+
 double C(int n);
 
-YCbCr DCT(MCU *mcu, int i, int j);
+CoeffDCT DCT(MCU *mcu, int i, int j,Mode mode);
 
-MCU *DCT_generale(MCU *mcu);
+MCU *DCT_generale(MCU *mcu,Mode mode);
 
 #endif

@@ -4,7 +4,8 @@
 #include <stdbool.h>
 #include <math.h>
 #include "DCT.h"
-#include "ppm.h"
+#include "decoupage.h"
+
 
 #define PI 3.14159265358979323846
 
@@ -20,10 +21,10 @@ double C(int n)
     return 1;
 }
 
-YCbCr DCT(MCU *mcu, int i, int j)
+CoeffDCT DCT(MCU *mcu, int i, int j,Mode mode)
 {
 
-    YCbCr r = {0, 0, 0};
+    CoeffDCT r = {{0,0,0,0}, 0, 0};
 
     for (int z = 0; z < 8; z++)
     {
@@ -36,30 +37,41 @@ YCbCr DCT(MCU *mcu, int i, int j)
     {
         for (int y = 0; y < 8; y++)
         {
-            r.Y = r.Y + (mcu->Y[x][y] - 128) * tab_cos_a[x] * tab_cos_b[y];
+            for (int  b = 0; b < (int)mode; b++)
+            {
+                r.Y[b] += (mcu->Y[b][x][y] - 128) * tab_cos_a[x] * tab_cos_b[y];
+            }
+        
             r.Cb = r.Cb + (mcu->Cb[x][y] - 128) * tab_cos_a[x]  * tab_cos_b[y];
             r.Cr = r.Cr + (mcu->Cr[x][y] - 128) *  tab_cos_a[x]  * tab_cos_b[y];
         }
     }
 
-    r.Y = C(i) * C(j) * r.Y / 4;
+    for (int b = 0; b < (int)mode; b++)
+    {
+        r.Y[b] = C(i) * C(j) * r.Y[b] / 4;
+    }
+    
     r.Cb = C(i) * C(j) * r.Cb / 4;
     r.Cr = C(i) * C(j) * r.Cr / 4;
 
     return r;
 }
 
-MCU *DCT_generale(MCU *mcu)
+MCU *DCT_generale(MCU *mcu,Mode mode)
 {
 
-    MCU *res = malloc(sizeof(MCU));
+    MCU *res = calloc(1, sizeof(MCU));
 
     for (int i = 0; i < 8; i++)
     {
         for (int j = 0; j < 8; j++)
         {
-            YCbCr f = DCT(mcu, i, j);
-            res->Y[i][j] = f.Y;
+            CoeffDCT f = DCT(mcu, i, j,mode);
+            for (int b = 0; b < (int)mode; b++)
+            {
+                 res->Y[b][i][j] = f.Y[b];
+            }
             res->Cb[i][j] = f.Cb;
             res->Cr[i][j] = f.Cr;
         }

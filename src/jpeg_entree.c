@@ -6,6 +6,7 @@
 #include "../include/qtables.h"
 #include "../include/htables.h"
 #include <stdint.h>
+#include "decoupage.h"
 
 void ecrire_SOI(FILE *fichier){
     fputc(0xFF,fichier);
@@ -68,7 +69,7 @@ void ecrire_word(FILE *fichier, uint16_t value)
     fputc(value & 0xFF, fichier);
 }
 
-void ecrire_SOFO(FILE *fichier, int height, int width, int p)
+void ecrire_SOFO(FILE *fichier, int height, int width, int p,Mode mode)
 {
     fputc(0xFF, fichier);
     fputc(0xC0, fichier);
@@ -95,11 +96,21 @@ void ecrire_SOFO(FILE *fichier, int height, int width, int p)
         fputc(0x00, fichier); 
     } else {
         
-        fputc(0x03, fichier); 
+        fputc(0x03, fichier);
+        
+
+         uint8_t y;
+         if (mode == echant_444) {
+            y = 0x11; // H=1, V=1
+        } else if (mode == echant_422) {
+            y = 0x21; // H=2, V=1
+        } else if (mode == echant_420) {
+            y = 0x22; // H=2, V=2
+        } 
 
         // Y
         fputc(0x01, fichier); 
-        fputc(0x11, fichier); 
+        fputc(y, fichier); 
         fputc(0x00, fichier); 
 
         // Cb

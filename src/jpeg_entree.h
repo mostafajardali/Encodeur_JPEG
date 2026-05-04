@@ -3,6 +3,7 @@
 
 #include <stdio.h>
 #include <stdint.h>
+#include "decoupage.h"
 
 void ecrire_SOI(FILE *fichier);
 
@@ -10,7 +11,7 @@ void ecrire_APP0(FILE *fichier);
 
 void ecrire_DQT(FILE *fichier );
 
-void ecrire_SOFO(FILE *fichier, int height, int width, int p);
+void ecrire_SOFO(FILE *fichier, int height, int width, int p,Mode mode);
 
 void ecrire_DHT(FILE *fichier, int p);
 
