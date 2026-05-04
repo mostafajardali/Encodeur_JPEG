@@ -2,7 +2,6 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <string.h>
-#include <time.h>
 
 #include "../include/qtables.h"
 #include "../include/htables.h"
@@ -28,6 +27,7 @@ typedef struct
     char *input_path;
     char *output_path;
     Mode mode;
+    int output_allocated;
 } Options;
 
 static void afficher_aide_stdout(char *prog)
@@ -52,13 +52,51 @@ static void afficher_aide_stderr(char *prog)
     fprintf(stderr, "  --sample=h2v2          Sous-echantillonnage 4:2:0\n");
 }
 
+static char *nom_sortie_defaut(const char *input_path)
+{
+    const char *base = strrchr(input_path, '/');
+
+    if (base == NULL)
+    {
+        base = input_path;
+    }
+    else
+    {
+        base++;
+    }
+
+    char *out = malloc(strlen("out/") + strlen(base) + strlen(".jpg") + 1);
+
+    if (out == NULL)
+    {
+        fprintf(stderr, "Erreur : allocation impossible pour le nom de sortie\n");
+        exit(EXIT_FAILURE);
+    }
+
+    sprintf(out, "out/%s", base);
+
+    char *point = strrchr(out, '.');
+
+    if (point != NULL)
+    {
+        strcpy(point, ".jpg");
+    }
+    else
+    {
+        strcat(out, ".jpg");
+    }
+
+    return out;
+}
+
 static Options lire_options(int argc, char **argv)
 {
     Options opt;
 
     opt.input_path = NULL;
-    opt.output_path = "resultat.jpeg";
+    opt.output_path = NULL;
     opt.mode = echant_420;
+    opt.output_allocated = 0;
 
     for (int i = 1; i < argc; i++)
     {
@@ -70,6 +108,7 @@ static Options lire_options(int argc, char **argv)
         else if (strncmp(argv[i], "--outfile=", 10) == 0)
         {
             opt.output_path = argv[i] + 10;
+            opt.output_allocated = 0;
 
             if (opt.output_path[0] == '\0')
             {
@@ -116,6 +155,12 @@ static Options lire_options(int argc, char **argv)
         exit(EXIT_FAILURE);
     }
 
+    if (opt.output_path == NULL)
+    {
+        opt.output_path = nom_sortie_defaut(opt.input_path);
+        opt.output_allocated = 1;
+    }
+
     return opt;
 }
 
@@ -127,8 +172,6 @@ int main(int argc, char **argv)
         return EXIT_FAILURE;
     }
 
-    clock_t debut = clock();
-
     Options opt = lire_options(argc, argv);
     Mode mode = opt.mode;
 
@@ -137,15 +180,15 @@ int main(int argc, char **argv)
     if (out == NULL)
     {
         perror("Erreur : impossible d'ouvrir le fichier de sortie");
+        if (opt.output_allocated)
+        {
+            free(opt.output_path);
+        }
         return EXIT_FAILURE;
     }
 
     ImageYCbCr res = transformation(opt.input_path, &p6);
 
-    /*
-        Si l'image est P5, elle est en niveaux de gris.
-        Donc pas de Cb/Cr, et on force un seul bloc Y par MCU.
-    */
     if (!p6)
     {
         mode = echant_444;
@@ -171,9 +214,15 @@ int main(int argc, char **argv)
     }
     else
     {
-        fprintf(stderr, "Mode d'echantillonnage inconnu\n");
+        fprintf(stderr, "Erreur : mode d'echantillonnage inconnu\n");
         fclose(out);
         free(res.pixels);
+
+        if (opt.output_allocated)
+        {
+            free(opt.output_path);
+        }
+
         return EXIT_FAILURE;
     }
 
@@ -231,6 +280,20 @@ int main(int argc, char **argv)
 
             MCU *dct = DCT_generale(&bloc, mode);
 
+            if (dct == NULL)
+            {
+                fprintf(stderr, "Erreur : DCT_generale a retourne NULL\n");
+                fclose(out);
+                free(res.pixels);
+
+                if (opt.output_allocated)
+                {
+                    free(opt.output_path);
+                }
+
+                return EXIT_FAILURE;
+            }
+
             format_zigzag zz = zig_zag(dct, mode);
 
             zz = quantification(zz, mode);
@@ -258,33 +321,12 @@ int main(int argc, char **argv)
     ecrire_EOI(out);
 
     fclose(out);
-
-    clock_t fin = clock();
-    double temps = (double)(fin - debut) / CLOCKS_PER_SEC;
-
-    printf("Temps d'execution : %.6f secondes\n", temps);
-
-    if (p6)
-    {
-        if (mode == echant_444)
-        {
-            printf("Mode utilise : --sample=h1v1, donc 4:4:4\n");
-        }
-        else if (mode == echant_422)
-        {
-            printf("Mode utilise : --sample=h2v1, donc 4:2:2\n");
-        }
-        else if (mode == echant_420)
-        {
-            printf("Mode utilise : --sample=h2v2, donc 4:2:0\n");
-        }
-    }
-    else
-    {
-        printf("Image P5 : niveaux de gris, pas d'echantillonnage couleur\n");
-    }
-
     free(res.pixels);
+
+    if (opt.output_allocated)
+    {
+        free(opt.output_path);
+    }
 
     return EXIT_SUCCESS;
 }
