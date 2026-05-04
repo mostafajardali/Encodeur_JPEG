@@ -13,6 +13,7 @@
 #include "../include/htables.h"
 #include "jpeg_entree.h"
 #include "AC.h"
+#include <time.h>
 
 
 int pred_Y = 0;
@@ -25,11 +26,13 @@ int p6=0;
 int main(int argc, char **argv)
 {
     
-    if (argc != 2)
+       if (argc != 2)
     {
         fprintf(stderr, "Usage: %s image.ppm\n", argv[0]);
         return EXIT_FAILURE;
     }
+
+    clock_t debut = clock();
 
     FILE *out=fopen("resultat.jpeg","wb");
 
@@ -119,7 +122,14 @@ int main(int argc, char **argv)
     ecrire_EOI(out);
 
     fclose(out);
-    
+
+    clock_t fin = clock();
+    double temps = (double)(fin - debut) / CLOCKS_PER_SEC;
+
+    printf("Temps d'execution : %.6f secondes\n", temps);
+
+    return EXIT_SUCCESS;
+}    
 
     // for (int i = 0; i < 8; i++)
     // {
@@ -151,5 +161,5 @@ int main(int argc, char **argv)
     // }
     // printf("Transformation réussie\n");
 
-    return EXIT_SUCCESS;
-}
+//     return EXIT_SUCCESS;
+// }
