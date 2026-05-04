@@ -1,5 +1,5 @@
 #include "unity.h"
-#include "zigzag.h"
+#include "../src/zigzag.h"
 
 void setUp(void) {
     // set stuff up here
