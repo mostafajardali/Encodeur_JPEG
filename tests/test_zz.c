@@ -1,6 +1,6 @@
 #include "unity.h"
 #include "zz.h"
-#include "decoupage.h"
+#include "../src/decoupage.h"
 
 void setUp(void) {
     // set stuff up here
