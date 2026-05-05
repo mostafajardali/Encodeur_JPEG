@@ -4,8 +4,6 @@
 #include <stdbool.h>
 #include <math.h>
 
-#include "DCT.h"
-#include "decoupage.h"
 
 #define PI 3.14159265358979323846
 
