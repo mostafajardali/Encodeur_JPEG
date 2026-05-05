@@ -1,12 +1,18 @@
-
 #include <math.h>
 #include <stdint.h>
 
 #define PI 3.14159265358979323846
 
-static double alpha(int n)
+double tab_cos_a[8];
+double tab_cos_b[8];
+
+double C(int n)
 {
-    return (n == 0) ? (1.0 / sqrt(2.0)) : 1.0;
+    if (n == 0)
+    {
+        return 1.0 / sqrt(2.0);
+    }
+    return 1.0;
 }
 
 void dct_naive(int16_t *block)
@@ -19,17 +25,23 @@ void dct_naive(int16_t *block)
         {
             double somme = 0.0;
 
+            for (int z = 0; z < 8; z++)
+            {
+                tab_cos_a[z] = cos((2 * z + 1) * i * PI / 16.0);
+                tab_cos_b[z] = cos((2 * z + 1) * j * PI / 16.0);
+            }
+
             for (int x = 0; x < 8; x++)
             {
                 for (int y = 0; y < 8; y++)
                 {
                     somme += ((double)block[x * 8 + y] - 128.0)
-                           * cos((2 * x + 1) * i * PI / 16.0)
-                           * cos((2 * y + 1) * j * PI / 16.0);
+                           * tab_cos_a[x]
+                           * tab_cos_b[y];
                 }
             }
 
-            output[i * 8 + j] = 0.25 * alpha(i) * alpha(j) * somme;
+            output[i * 8 + j] = C(i) * C(j) * somme / 4.0;
         }
     }
 
