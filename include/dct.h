@@ -16,7 +16,6 @@ void init_cos_table()
             COS_TABLE[k][n] = cos((2 * n + 1) * k * PI / 16.0);
         }
     }
-
     table_initialisee = true;
 }
 
@@ -25,42 +24,65 @@ static double alpha(int n)
     return (n == 0) ? (1.0 / sqrt(2.0)) : 1.0;
 }
 
+void dct_1d(double *input, double *output)
+{
+    for (int k = 0; k < 8; k++)
+    {
+        double somme = 0.0;
+        for (int n = 0; n < 8; n++)
+        {
+            somme += input[n] * COS_TABLE[k][n];
+        }
+        output[k] = 0.5 * alpha(k) * somme;
+    }
+}
+
 void dct_naive(int16_t *block)
 {
     if (!table_initialisee)
-    {
         init_cos_table();
-    }
 
-    double output[64];
+    double temp[64];
+    double final[64];
 
     for (int i = 0; i < 8; i++)
     {
-        double ci = alpha(i);
+        double ligne_in[8];
+        double ligne_out[8];
 
         for (int j = 0; j < 8; j++)
         {
-            double cj = alpha(j);
-            double somme = 0.0;
+            ligne_in[j] = (double)block[i * 8 + j] - 128.0;
+        }
 
-            for (int x = 0; x < 8; x++)
-            {
-                double cos_x = COS_TABLE[i][x];
+        dct_1d(ligne_in, ligne_out);
 
-                for (int y = 0; y < 8; y++)
-                {
-                    double cos_y = COS_TABLE[j][y];
+        for (int j = 0; j < 8; j++)
+        {
+            temp[i * 8 + j] = ligne_out[j];
+        }
+    }
 
-                    somme += ((double)block[x * 8 + y] - 128.0) * cos_x * cos_y;
-                }
-            }
+    for (int j = 0; j < 8; j++)
+    {
+        double col_in[8];
+        double col_out[8];
 
-            output[i * 8 + j] = 0.25 * ci * cj * somme;
+        for (int i = 0; i < 8; i++)
+        {
+            col_in[i] = temp[i * 8 + j];
+        }
+
+        dct_1d(col_in, col_out);
+
+        for (int i = 0; i < 8; i++)
+        {
+            final[i * 8 + j] = col_out[i];
         }
     }
 
     for (int k = 0; k < 64; k++)
     {
-        block[k] = (int16_t)output[k];
+        block[k] = (int16_t)round(final[k]);
     }
 }
