@@ -1,4 +1,3 @@
-
 #include <math.h>
 #include <stdint.h>
 #include <stdbool.h>
@@ -57,6 +56,6 @@ void dct_naive(int16_t *block)
 
     for (int k = 0; k < 64; k++)
     {
-        block[k] = (int16_t)round(output[k]);
+        block[k] = (int16_t)output[k];
     }
 }
