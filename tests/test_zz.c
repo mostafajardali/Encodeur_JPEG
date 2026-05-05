@@ -2,7 +2,7 @@
 #include "zz.h"
 #include "../src/decoupage.h"
 #include <string.h>
-#include <stdlib.h>
+
 
 void setUp(void) {
     // set stuff up here
@@ -41,7 +41,7 @@ void test_position(void) {
         58, 59, 52, 45, 38, 31, 39, 46,
         53, 60, 61, 54, 47, 55, 62, 63
     };
-    uint8_t *res=zig_zag(&mcu);
+    uint8_t *res=zz(&mcu);
     TEST_ASSERT_EQUAL_UINT8_ARRAY(zzi,res,64);
 }
 

@@ -9,7 +9,7 @@
 // A jeter selon vos besoins/choix
 
 
-uint8_t  *zig_zag(MCU *mcu)
+uint8_t  *zz(MCU *mcu)
 {
     
     uint8_t *ret=malloc(sizeof(uint8_t)*64) ;
