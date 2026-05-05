@@ -2,6 +2,7 @@
 #include "zz.h"
 #include "../src/decoupage.h"
 #include <string.h>
+#include <stdlib.h>
 
 void setUp(void) {
     // set stuff up here
