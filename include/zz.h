@@ -2,7 +2,7 @@
 #define _ZZ_H_
 
 #include <stdint.h>
-#include "zigzag.h"
+#include "../src/zigzag.h"
 
 // Un prototype pour une ZZ qui travaille en place
 // A jeter selon vos besoins/choix
