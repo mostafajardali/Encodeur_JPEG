@@ -1,4 +1,4 @@
-#include "DCT.h"
+
 #include <math.h>
 #include <stdint.h>
 
