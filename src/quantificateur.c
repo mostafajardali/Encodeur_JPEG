@@ -16,7 +16,7 @@ format_zigzag quantification(format_zigzag zigzag,echantillonage mode){
     {
         for (int i = 0; i < 64; i++)
         {
-            res.Y[b][i]=(int)(zigzag.Y[b][i]/quantification_table_Y[i]);
+            res.Y[b][i]=round(zigzag.Y[b][i]/quantification_table_Y[i]);
         }
         
     }
@@ -25,7 +25,7 @@ format_zigzag quantification(format_zigzag zigzag,echantillonage mode){
     {
         for (int i = 0; i < 64; i++)
         {
-             res.Cb[b][i]=(int)(zigzag.Cb[b][i]/quantification_table_CbCr[i]);
+             res.Cb[b][i]=round(zigzag.Cb[b][i]/quantification_table_CbCr[i]);
         }
         
     }
@@ -34,7 +34,7 @@ format_zigzag quantification(format_zigzag zigzag,echantillonage mode){
     {
         for (int i = 0; i < 64; i++)
         {
-            res.Cr[b][i]=(int)(zigzag.Cr[b][i]/quantification_table_CbCr[i]);
+            res.Cr[b][i]=round(zigzag.Cr[b][i]/quantification_table_CbCr[i]);
         }
         
     }

@@ -42,3 +42,5 @@ void flush_bitstream(bs *modif)
         modif->byte = 0;
     }
 }
+
+
