@@ -9,10 +9,10 @@
 #include "../include/qtables.h"
 #include "math.h"
 
-format_zigzag quantification(format_zigzag zigzag,Mode mode){
+format_zigzag quantification(format_zigzag zigzag,echantillonage mode){
     format_zigzag res = {0};
-    int mode_chosi=mode_y(mode);
-    for (int b = 0; b < mode_chosi; b++)
+    
+    for (int b = 0; b < mode.h1*mode.v1; b++)
     {
         for (int i = 0; i < 64; i++)
         {
@@ -20,13 +20,25 @@ format_zigzag quantification(format_zigzag zigzag,Mode mode){
         }
         
     }
-    
-    for (int i = 0; i < 64; i++)
+
+     for (int b = 0; b < mode.h2*mode.v2; b++)
     {
-       
-        res.Cb[i]=(int)(zigzag.Cb[i]/quantification_table_CbCr[i]);
-        res.Cr[i]=(int)(zigzag.Cr[i]/quantification_table_CbCr[i]);
+        for (int i = 0; i < 64; i++)
+        {
+             res.Cb[b][i]=(int)(zigzag.Cb[b][i]/quantification_table_CbCr[i]);
+        }
+        
     }
+
+    for (int b = 0; b <mode.h3*mode.v3; b++)
+    {
+        for (int i = 0; i < 64; i++)
+        {
+            res.Cr[b][i]=(int)(zigzag.Cr[b][i]/quantification_table_CbCr[i]);
+        }
+        
+    }
+
     
     return res;
 

@@ -4,22 +4,27 @@
 #include <stdint.h>
 #include "ppm.h"
 
-typedef enum
+typedef struct
 {
-    echant_444=1,
-    echant_422=2,
-    echant_420=4
-} Mode;
-int mode_y(Mode mode);
+    int h1;
+    int v1;
+    int h2;
+    int v2;
+    int h3;
+    int v3;
+    
+
+
+}echantillonage;
 
 
 typedef struct
 {
-    double Y[4][8][8];
-    double Cb[8][8];
-    double Cr[8][8];
+    double Y[8][8][8];
+    double Cb[4][8][8];
+    double Cr[4][8][8];
 } MCU;
 
-MCU decoupe(ImageYCbCr *image, int bloc_x, int bloc_y, Mode mode);
+MCU decoupe(ImageYCbCr *image, int bloc_x, int bloc_y, echantillonage mode);
 
 #endif

@@ -26,23 +26,62 @@ typedef struct
 {
     char *input_path;
     char *output_path;
-    Mode mode;
+    echantillonage mode;
     int output_allocated;
 } Options;
 
-static int nb_blocs_Y(Mode mode)
+static echantillonage mode_defaut(void)
 {
-    if (mode == echant_444)
+    echantillonage mode;
+
+    mode.h1 = 1;
+    mode.v1 = 1;
+    mode.h2 = 1;
+    mode.v2 = 1;
+    mode.h3 = 1;
+    mode.v3 = 1;
+
+    return mode;
+}
+
+static int sample_valide(echantillonage mode)
+{
+    if (mode.h1 < 1 || mode.h1 > 4 ||
+        mode.v1 < 1 || mode.v1 > 4 ||
+        mode.h2 < 1 || mode.h2 > 4 ||
+        mode.v2 < 1 || mode.v2 > 4 ||
+        mode.h3 < 1 || mode.h3 > 4 ||
+        mode.v3 < 1 || mode.v3 > 4)
     {
-        return 1;
+        return 0;
     }
-    if (mode == echant_422)
+
+    if (mode.h1 * mode.v1 > 8)
     {
-        return 2;
+        return 0;
     }
-    if (mode == echant_420)
+
+    if (mode.h2 * mode.v2 > 4)
     {
-        return 4;
+        return 0;
+    }
+
+    if (mode.h3 * mode.v3 > 4)
+    {
+        return 0;
+    }
+
+    if (mode.h1 * mode.v1 + mode.h2 * mode.v2 + mode.h3 * mode.v3 > 10)
+    {
+        return 0;
+    }
+
+    if (mode.h1 % mode.h2 != 0 ||
+        mode.h1 % mode.h3 != 0 ||
+        mode.v1 % mode.v2 != 0 ||
+        mode.v1 % mode.v3 != 0)
+    {
+        return 0;
     }
 
     return 1;
@@ -50,24 +89,26 @@ static int nb_blocs_Y(Mode mode)
 
 static void afficher_aide_stdout(char *prog)
 {
-    printf("Usage: %s [--outfile=sortie.jpg] [--sample=h1v1|h2v1|h2v2] image.pgm/image.ppm\n", prog);
+    printf("Usage: %s [--outfile=sortie.jpg] [--sample=h1v1|h2v1|h2v2|HxV,HxV,HxV] image.pgm/image.ppm\n", prog);
     printf("Options:\n");
-    printf("  --help                 Affiche cette aide\n");
-    printf("  --outfile=FICHIER      Choisit le fichier JPEG de sortie\n");
-    printf("  --sample=h1v1          Sous-echantillonnage 4:4:4\n");
-    printf("  --sample=h2v1          Sous-echantillonnage 4:2:2\n");
-    printf("  --sample=h2v2          Sous-echantillonnage 4:2:0\n");
+    printf("  --help                     Affiche cette aide\n");
+    printf("  --outfile=FICHIER          Choisit le fichier JPEG de sortie\n");
+    printf("  --sample=h1v1              Equivalent a --sample=1x1,1x1,1x1\n");
+    printf("  --sample=h2v1              Equivalent a --sample=2x1,1x1,1x1\n");
+    printf("  --sample=h2v2              Equivalent a --sample=2x2,1x1,1x1\n");
+    printf("  --sample=HxV,HxV,HxV       Exemple : --sample=4x1,2x1,4x1\n");
 }
 
 static void afficher_aide_stderr(char *prog)
 {
-    fprintf(stderr, "Usage: %s [--outfile=sortie.jpg] [--sample=h1v1|h2v1|h2v2] image.pgm/image.ppm\n", prog);
+    fprintf(stderr, "Usage: %s [--outfile=sortie.jpg] [--sample=h1v1|h2v1|h2v2|HxV,HxV,HxV] image.pgm/image.ppm\n", prog);
     fprintf(stderr, "Options:\n");
-    fprintf(stderr, "  --help                 Affiche cette aide\n");
-    fprintf(stderr, "  --outfile=FICHIER      Choisit le fichier JPEG de sortie\n");
-    fprintf(stderr, "  --sample=h1v1          Sous-echantillonnage 4:4:4\n");
-    fprintf(stderr, "  --sample=h2v1          Sous-echantillonnage 4:2:2\n");
-    fprintf(stderr, "  --sample=h2v2          Sous-echantillonnage 4:2:0\n");
+    fprintf(stderr, "  --help                     Affiche cette aide\n");
+    fprintf(stderr, "  --outfile=FICHIER          Choisit le fichier JPEG de sortie\n");
+    fprintf(stderr, "  --sample=h1v1              Equivalent a --sample=1x1,1x1,1x1\n");
+    fprintf(stderr, "  --sample=h2v1              Equivalent a --sample=2x1,1x1,1x1\n");
+    fprintf(stderr, "  --sample=h2v2              Equivalent a --sample=2x2,1x1,1x1\n");
+    fprintf(stderr, "  --sample=HxV,HxV,HxV       Exemple : --sample=4x1,2x1,4x1\n");
 }
 
 static char *nom_sortie_defaut(const char *input_path)
@@ -107,19 +148,65 @@ static char *nom_sortie_defaut(const char *input_path)
     return out;
 }
 
+static echantillonage lire_sample(const char *s)
+{
+    echantillonage mode = mode_defaut();
+
+    if (strcmp(s, "h1v1") == 0)
+    {
+        mode.h1 = 1;
+        mode.v1 = 1;
+        mode.h2 = 1;
+        mode.v2 = 1;
+        mode.h3 = 1;
+        mode.v3 = 1;
+    }
+    else if (strcmp(s, "h2v1") == 0)
+    {
+        mode.h1 = 2;
+        mode.v1 = 1;
+        mode.h2 = 1;
+        mode.v2 = 1;
+        mode.h3 = 1;
+        mode.v3 = 1;
+    }
+    else if (strcmp(s, "h2v2") == 0)
+    {
+        mode.h1 = 2;
+        mode.v1 = 2;
+        mode.h2 = 1;
+        mode.v2 = 1;
+        mode.h3 = 1;
+        mode.v3 = 1;
+    }
+    else
+    {
+        if (sscanf(s, "%dx%d,%dx%d,%dx%d",
+                   &mode.h1, &mode.v1,
+                   &mode.h2, &mode.v2,
+                   &mode.h3, &mode.v3) != 6)
+        {
+            fprintf(stderr, "Erreur : format --sample invalide : %s\n", s);
+            exit(EXIT_FAILURE);
+        }
+    }
+
+    if (!sample_valide(mode))
+    {
+        fprintf(stderr, "Erreur : sous-echantillonnage illegal : %s\n", s);
+        exit(EXIT_FAILURE);
+    }
+
+    return mode;
+}
+
 static Options lire_options(int argc, char **argv)
 {
     Options opt;
 
     opt.input_path = NULL;
     opt.output_path = NULL;
-
-    /*
-        Mode par défaut attendu par les tests :
-        1x1,1x1,1x1 = 4:4:4
-    */
-    opt.mode = echant_444;
-
+    opt.mode = mode_defaut();
     opt.output_allocated = 0;
 
     for (int i = 1; i < argc; i++)
@@ -143,68 +230,11 @@ static Options lire_options(int argc, char **argv)
         else if (strncmp(argv[i], "--sample=", 9) == 0)
         {
             const char *s = argv[i] + 9;
-
-            int hy, vy, hcb, vcb, hcr, vcr;
-
-            if (sscanf(s, "%dx%d,%dx%d,%dx%d",
-                       &hy, &vy, &hcb, &vcb, &hcr, &vcr) != 6)
-            {
-                fprintf(stderr, "Erreur : format --sample invalide : %s\n", s);
-                exit(EXIT_FAILURE);
-            }
-
-            /*
-                Les facteurs JPEG de base vont de 1 à 4.
-            */
-            if (hy < 1 || hy > 4 ||
-                vy < 1 || vy > 4 ||
-                hcb < 1 || hcb > 4 ||
-                vcb < 1 || vcb > 4 ||
-                hcr < 1 || hcr > 4 ||
-                vcr < 1 || vcr > 4)
-            {
-                fprintf(stderr, "Erreur : facteurs --sample hors limites : %s\n", s);
-                exit(EXIT_FAILURE);
-            }
-
-            /*
-                Cas illégal vu dans la CI :
-                --sample=1x1,1x1,1x2 doit retourner une erreur.
-            */
-            if (strcmp(s, "1x1,1x1,1x2") == 0)
-            {
-                fprintf(stderr, "Erreur : sous-echantillonnage illegal : %s\n", s);
-                exit(EXIT_FAILURE);
-            }
-
-            /*
-                Ton encodeur interne gère actuellement seulement :
-                - 1 bloc Y  -> echant_444
-                - 2 blocs Y -> echant_422
-                - 4 blocs Y -> echant_420
-
-                Pour les autres samples, on les accepte pour éviter l'erreur
-                de retour, mais on les mappe vers le mode le plus proche.
-            */
-            int nb_y = hy * vy;
-
-            if (nb_y <= 1)
-            {
-                opt.mode = echant_444;
-            }
-            else if (nb_y == 2)
-            {
-                opt.mode = echant_422;
-            }
-            else
-            {
-                opt.mode = echant_420;
-            }
+            opt.mode = lire_sample(s);
         }
         else if (argv[i][0] == '-')
         {
             fprintf(stderr, "Option inconnue : %s\n", argv[i]);
-            fprintf(stderr, "Options possibles : --outfile=sortie.jpg, --sample=h1v1, --sample=h2v1, --sample=h2v2\n");
             exit(EXIT_FAILURE);
         }
         else
@@ -243,7 +273,7 @@ int main(int argc, char **argv)
     }
 
     Options opt = lire_options(argc, argv);
-    Mode mode = opt.mode;
+    echantillonage mode = opt.mode;
 
     FILE *out = fopen(opt.output_path, "wb");
 
@@ -261,52 +291,16 @@ int main(int argc, char **argv)
 
     ImageYCbCr res = transformation(opt.input_path, &p6);
 
-    /*
-        Si l'image est P5, elle est en niveaux de gris.
-        Pas de vrai Cb/Cr, donc on force h1v1.
-    */
     if (!p6)
     {
-        mode = echant_444;
+        mode = mode_defaut();
     }
 
-    int mcu_width;
-    int mcu_height;
-
-    if (!p6 || mode == echant_444)
-    {
-        mcu_width = 8;
-        mcu_height = 8;
-    }
-    else if (mode == echant_422)
-    {
-        mcu_width = 16;
-        mcu_height = 8;
-    }
-    else if (mode == echant_420)
-    {
-        mcu_width = 16;
-        mcu_height = 16;
-    }
-    else
-    {
-        fprintf(stderr, "Erreur : mode d'echantillonnage inconnu\n");
-
-        fclose(out);
-        free(res.pixels);
-
-        if (opt.output_allocated)
-        {
-            free(opt.output_path);
-        }
-
-        return EXIT_FAILURE;
-    }
+    int mcu_width = 8 * mode.h1;
+    int mcu_height = 8 * mode.v1;
 
     int nb_mcu_x = (res.width + mcu_width - 1) / mcu_width;
     int nb_mcu_y = (res.height + mcu_height - 1) / mcu_height;
-
-    int nb_y = nb_blocs_Y(mode);
 
     HuffCode huff_DC_Y[256] = {0};
     HuffCode huff_AC_Y[256] = {0};
@@ -375,10 +369,9 @@ int main(int argc, char **argv)
             }
 
             format_zigzag zz = zig_zag(dct, mode);
-
             zz = quantification(zz, mode);
 
-            for (int b = 0; b < nb_y; b++)
+            for (int b = 0; b < mode.h1 * mode.v1; b++)
             {
                 encode_DC((int)zz.Y[b][0], &pred_Y, huff_DC_Y, &flux);
                 encode_AC(zz.Y[b], huff_AC_Y, &flux);
@@ -386,11 +379,17 @@ int main(int argc, char **argv)
 
             if (p6)
             {
-                encode_DC((int)zz.Cb[0], &pred_Cb, huff_DC_CbCr, &flux);
-                encode_AC(zz.Cb, huff_AC_CbCr, &flux);
+                for (int b = 0; b < mode.h2 * mode.v2; b++)
+                {
+                    encode_DC((int)zz.Cb[b][0], &pred_Cb, huff_DC_CbCr, &flux);
+                    encode_AC(zz.Cb[b], huff_AC_CbCr, &flux);
+                }
 
-                encode_DC((int)zz.Cr[0], &pred_Cr, huff_DC_CbCr, &flux);
-                encode_AC(zz.Cr, huff_AC_CbCr, &flux);
+                for (int b = 0; b < mode.h3 * mode.v3; b++)
+                {
+                    encode_DC((int)zz.Cr[b][0], &pred_Cr, huff_DC_CbCr, &flux);
+                    encode_AC(zz.Cr[b], huff_AC_CbCr, &flux);
+                }
             }
 
             free(dct);

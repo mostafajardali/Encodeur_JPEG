@@ -21,11 +21,11 @@ const int position[64] = {
 
 
 
-format_zigzag zig_zag(MCU *mcu,Mode mode)
+format_zigzag zig_zag(MCU *mcu,echantillonage mode)
 {
-    int mode_choisi =mode_y(mode);
+    
     format_zigzag ret = {0};
-    for (int  b = 0; b < mode_choisi; b++)
+    for (int  b = 0; b < mode.h1*mode.v1; b++)
     {
         for (int k = 0; k < 64; k++) {
             int pos = position[k];
@@ -36,14 +36,29 @@ format_zigzag zig_zag(MCU *mcu,Mode mode)
         }
         
     }
-    
-    for (int k = 0; k < 64; k++) {
-        int pos = position[k];
-        int i = pos / 8;
-        int j = pos % 8;
 
-        ret.Cb[k] = mcu->Cb[i][j];
-        ret.Cr[k] = mcu->Cr[i][j];
+    for (int  b = 0; b < mode.h2*mode.v2; b++)
+    {
+        for (int k = 0; k < 64; k++) {
+            int pos = position[k];
+            int i = pos / 8;
+            int j = pos % 8;
+
+            ret.Cb[b][k]  = mcu->Cb[b][i][j];
+        }
+        
+    }
+
+    for (int  b = 0; b < mode.h3*mode.v3; b++)
+    {
+        for (int k = 0; k < 64; k++) {
+            int pos = position[k];
+            int i = pos / 8;
+            int j = pos % 8;
+
+            ret.Cr[b][k]  = mcu->Cr[b][i][j];
+        }
+        
     }
 
     return ret;

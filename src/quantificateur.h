@@ -4,7 +4,7 @@
 #include "zigzag.h"
 #include "decoupage.h"
 
-format_zigzag quantification(format_zigzag zigzag,Mode mode);
+format_zigzag quantification(format_zigzag zigzag,echantillonage mode);
 
 
 #endif

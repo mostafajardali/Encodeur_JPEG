@@ -6,15 +6,15 @@
 
 typedef struct 
 {
-    double Y[4];
-    double Cb;
-    double Cr;
+    double Y[8];
+    double Cb[4];
+    double Cr[4];
 }CoeffDCT;
 
 double C(int n);
 
-CoeffDCT DCT(MCU *mcu, int i, int j,Mode mode);
+CoeffDCT DCT(MCU *mcu, int i, int j,echantillonage mode);
 
-MCU *DCT_generale(MCU *mcu,Mode mode);
+MCU *DCT_generale(MCU *mcu,echantillonage mode);
 
 #endif

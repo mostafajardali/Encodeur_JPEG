@@ -69,7 +69,7 @@ void ecrire_word(FILE *fichier, uint16_t value)
     fputc(value & 0xFF, fichier);
 }
 
-void ecrire_SOFO(FILE *fichier, int height, int width, int p,Mode mode)
+void ecrire_SOFO(FILE *fichier, int height, int width, int p,echantillonage mode)
 {
     fputc(0xFF, fichier);
     fputc(0xC0, fichier);
@@ -99,28 +99,24 @@ void ecrire_SOFO(FILE *fichier, int height, int width, int p,Mode mode)
         fputc(0x03, fichier);
         
 
-         uint8_t y=0;
-         if (mode == echant_444) {
-            y = 0x11; // H=1, V=1
-        } else if (mode == echant_422) {
-            y = 0x21; // H=2, V=1
-        } else if (mode == echant_420) {
-            y = 0x22; // H=2, V=2
-        } 
-
+         
+         uint8_t Y  = (mode.h1 << 4) | mode.v1;
+         uint8_t Cb = (mode.h2 << 4) | mode.v2;
+         uint8_t Cr = (mode.h3 << 4) | mode.v3;
+         
         // Y
         fputc(0x01, fichier); 
-        fputc(y, fichier); 
+        fputc(Y, fichier); 
         fputc(0x00, fichier); 
 
         // Cb
         fputc(0x02, fichier); 
-        fputc(0x11, fichier); 
+        fputc(Cb, fichier); 
         fputc(0x01, fichier); 
 
         // Cr
         fputc(0x03, fichier); 
-        fputc(0x11, fichier); 
+        fputc(Cr, fichier); 
         fputc(0x01, fichier); 
     }
 }

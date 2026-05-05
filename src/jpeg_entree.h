@@ -11,7 +11,7 @@ void ecrire_APP0(FILE *fichier);
 
 void ecrire_DQT(FILE *fichier );
 
-void ecrire_SOFO(FILE *fichier, int height, int width, int p,Mode mode);
+void ecrire_SOFO(FILE *fichier, int height, int width, int p,echantillonage mode);
 
 void ecrire_DHT(FILE *fichier, int p);
 
