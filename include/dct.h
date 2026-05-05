@@ -4,6 +4,7 @@
 #include <stdbool.h>
 #include <math.h>
 
+#include "../src/DCT.h"
 
 #define PI 3.14159265358979323846
 
@@ -25,13 +26,6 @@ static void init_cos_table(void)
     cos_table_ready = 1;
 }
 
-double C(int n)
-{
-    if (n == 0) {
-        return 1.0 / sqrt(2.0);
-    }
-    return 1.0;
-}
 
 /*
     Fonction demandée par les tests Unity.
