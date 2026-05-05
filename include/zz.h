@@ -1,6 +1,7 @@
 #ifndef _ZZ_H_
 #define _ZZ_H_
 
+#include <stdlib.h>
 #include <stdint.h>
 #include "../src/zigzag.h"
 
