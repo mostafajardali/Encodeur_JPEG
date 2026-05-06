@@ -170,13 +170,13 @@ void ecrire_SOS(FILE *fichier, int p)
     fputc(0xDA, fichier);
 
     if (p == 0) {
-        // P5 : 1 composante
+        // P5  seulement Y
         fputc(0x00, fichier);
         fputc(0x08, fichier);
 
         fputc(0x01, fichier); // N = 1
 
-        // Y : id = 1, DC table 0, AC table 0
+        // Y id = 1 DC table 0 AC table 0
         fputc(0x01, fichier);
         fputc(0x00, fichier);
 
@@ -187,15 +187,15 @@ void ecrire_SOS(FILE *fichier, int p)
 
         fputc(0x03, fichier); // N = 3
 
-        // Y : id = 1, DC table 0, AC table 0
+        // Y id = 1 DC table 0 AC table 0
         fputc(0x01, fichier);
         fputc(0x00, fichier);
 
-        // Cb : id = 2, DC table 1, AC table 1
+        // Cb id = 2 DC table 1 AC table 1
         fputc(0x02, fichier);
         fputc(0x11, fichier);
 
-        // Cr : id = 3, DC table 1, AC table 1
+        // Cr id = 3 DC table 1 AC table 1
         fputc(0x03, fichier);
         fputc(0x11, fichier);
     }
@@ -207,6 +207,7 @@ void ecrire_SOS(FILE *fichier, int p)
 }
 
 void ecrire_EOI(FILE *fichier){
+    //terminaison du fichier par 0xFFD9
     fputc(0xFF,fichier);
     fputc(0xD9,fichier);
 }
