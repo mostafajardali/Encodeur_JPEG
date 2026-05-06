@@ -33,40 +33,51 @@
         fgetc(file);
 
         YCbCr *res = malloc(sizeof(YCbCr) * img.height * img.width);
+        int nb_pixels = img.height * img.width;
 
         if (est_p6)
         {
-            *p6=1;
-            for (int i = 0; i < img.height * img.width; i++)
+            *p6 = 1;
+
+            RGB *pixels = malloc(sizeof(RGB) * nb_pixels);
+           
+            if (fread(pixels, sizeof(RGB), nb_pixels, file) != (size_t)nb_pixels) {
+                fprintf(stderr, "Erreur lecture P6\n");
+                free(pixels);
+                exit(EXIT_FAILURE);
+            }
+
+            for (int i = 0; i < nb_pixels; i++)
             {
+                RGB pixel = pixels[i];
 
-                RGB pixel;
-
-                if (fread(&pixel, sizeof(RGB), 1, file) != 1) {
-                    fprintf(stderr, "Erreur \n");
-                    exit(EXIT_FAILURE);
-                }
-
-                res[i].Y = 0.299 * pixel.R + 0.587 * pixel.G + 0.114 * pixel.B;
+                res[i].Y  = 0.299 * pixel.R + 0.587 * pixel.G + 0.114 * pixel.B;
                 res[i].Cb = -0.1687 * pixel.R - 0.3313 * pixel.G + 0.5 * pixel.B + 128;
                 res[i].Cr = 0.5 * pixel.R - 0.4187 * pixel.G - 0.0813 * pixel.B + 128;
             }
-        }
-        else {
-            *p6 = 0;
-            for (int i = 0; i < img.height * img.width; i++)
-            {
 
-                uint8_t pixel;
-                if ( fread(&pixel, 1, 1, file) != 1) {
-                    fprintf(stderr, "Erreur \n");
-                    exit(EXIT_FAILURE);
-                }
+            free(pixels);
+        }
+        else
+        {
+            *p6 = 0;
+
+            uint8_t *pixels = malloc(sizeof(uint8_t) * nb_pixels);
+
+            if (fread(pixels, sizeof(uint8_t), nb_pixels, file) != (size_t)nb_pixels) {
+                fprintf(stderr, "Erreur lecture P5\n");
+                free(pixels);
+                exit(EXIT_FAILURE);
+            }
+
+            for (int i = 0; i < nb_pixels; i++)
+            {
+                res[i].Y = pixels[i];
                 res[i].Cb = 128;
                 res[i].Cr = 128;
-
-                res[i].Y = pixel;
             }
+
+            free(pixels);
         }
 
         fclose(file);
