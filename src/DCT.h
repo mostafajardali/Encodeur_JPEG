@@ -16,15 +16,15 @@ typedef struct
 } CoeffDCT;
 
 double C(int n);
-
 void remplir_table_cos();
+
 void dct_unidim(double *entree, double *sortie);
 void dct_bidim(double bloc[8][8]);
+MCU *DCT_optimale(MCU *mcu, echantillonage mode);
 
 CoeffDCT DCT(MCU *mcu, int i, int j, echantillonage mode);
-
-MCU *DCT_optimale(MCU *mcu, echantillonage mode);
 MCU *DCT_intermediare(MCU *mcu, echantillonage mode);
+
 MCU *DCT_naive(MCU *mcu, echantillonage mode);
 
 #endif
