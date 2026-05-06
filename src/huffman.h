@@ -9,9 +9,7 @@ typedef struct {
     uint8_t length;
 } HuffCode;
 uint8_t magnitude(int n);
-void build_huffman_table(HuffCode table[256],
-                         const uint8_t nb_lengths[16],
-                         const uint8_t *symbols);
+void table_de_huffman(HuffCode table[256],const uint8_t nb_symbol_par_taille[16],const uint8_t *symbols);
 
 uint16_t amplitude_bits(int value, uint8_t mag);
 
