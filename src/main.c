@@ -15,6 +15,8 @@
 #include "huffman.h"
 #include "jpeg_entree.h"
 #include "AC.h"
+#include <stdbool.h>
+
 
 int pred_Y = 0;
 int pred_Cb = 0;
@@ -22,15 +24,16 @@ int pred_Cr = 0;
 
 int p6 = 0;
 
+bool fr = false;
+
 typedef struct
 {
     char *input_path;
     char *output_path;
     echantillonage mode;
-    int output_allocated;
 } Options;
 
-static echantillonage mode_defaut(void)
+static echantillonage mode_simple()
 {
     echantillonage mode;
 
@@ -44,45 +47,20 @@ static echantillonage mode_defaut(void)
     return mode;
 }
 
-static int sample_valide(echantillonage mode)
+int test_de_validation(echantillonage mode)
 {
-    if (mode.h1 < 1 || mode.h1 > 4 ||
-        mode.v1 < 1 || mode.v1 > 4 ||
-        mode.h2 < 1 || mode.h2 > 4 ||
-        mode.v2 < 1 || mode.v2 > 4 ||
-        mode.h3 < 1 || mode.h3 > 4 ||
-        mode.v3 < 1 || mode.v3 > 4)
-    {
-        return 0;
-    }
+    if (mode.h1 < 1 || mode.h1 > 4 || mode.v1 < 1 || mode.v1 > 4 || mode.h2 < 1 || mode.h2 > 4 || mode.v2 < 1 || mode.v2 > 4 || mode.h3 < 1 || mode.h3 > 4 || mode.v3 < 1 || mode.v3 > 4) return 0;
 
-    if (mode.h1 * mode.v1 > 8)
-    {
-        return 0;
-    }
+    if (mode.h1 * mode.v1 > 8)  return 0;
 
-    if (mode.h2 * mode.v2 > 4)
-    {
-        return 0;
-    }
+    if (mode.h2 * mode.v2 > 4) return 0;
 
-    if (mode.h3 * mode.v3 > 4)
-    {
-        return 0;
-    }
+    if (mode.h3 * mode.v3 > 4) return 0;
 
-    if (mode.h1 * mode.v1 + mode.h2 * mode.v2 + mode.h3 * mode.v3 > 10)
-    {
-        return 0;
-    }
+    if (mode.h1 * mode.v1 + mode.h2 * mode.v2 + mode.h3 * mode.v3 > 10)  return 0;
+    
 
-    if (mode.h1 % mode.h2 != 0 ||
-        mode.h1 % mode.h3 != 0 ||
-        mode.v1 % mode.v2 != 0 ||
-        mode.v1 % mode.v3 != 0)
-    {
-        return 0;
-    }
+    if (mode.h1 % mode.h2 != 0 ||mode.h1 % mode.h3 != 0 || mode.v1 % mode.v2 != 0 || mode.v1 % mode.v3 != 0) return 0;
 
     return 1;
 }
@@ -93,9 +71,6 @@ static void afficher_aide_stdout(char *prog)
     printf("Options:\n");
     printf("  --help                     Affiche cette aide\n");
     printf("  --outfile=FICHIER          Choisit le fichier JPEG de sortie\n");
-    printf("  --sample=h1v1              Equivalent a --sample=1x1,1x1,1x1\n");
-    printf("  --sample=h2v1              Equivalent a --sample=2x1,1x1,1x1\n");
-    printf("  --sample=h2v2              Equivalent a --sample=2x2,1x1,1x1\n");
     printf("  --sample=HxV,HxV,HxV       Exemple : --sample=4x1,2x1,4x1\n");
 }
 
@@ -105,15 +80,12 @@ static void afficher_aide_stderr(char *prog)
     fprintf(stderr, "Options:\n");
     fprintf(stderr, "  --help                     Affiche cette aide\n");
     fprintf(stderr, "  --outfile=FICHIER          Choisit le fichier JPEG de sortie\n");
-    fprintf(stderr, "  --sample=h1v1              Equivalent a --sample=1x1,1x1,1x1\n");
-    fprintf(stderr, "  --sample=h2v1              Equivalent a --sample=2x1,1x1,1x1\n");
-    fprintf(stderr, "  --sample=h2v2              Equivalent a --sample=2x2,1x1,1x1\n");
     fprintf(stderr, "  --sample=HxV,HxV,HxV       Exemple : --sample=4x1,2x1,4x1\n");
 }
 
-static char *nom_sortie_defaut(const char *input_path)
+static char *nom_fichier_de_sortie_default(const char *input_path)
 {
-    const char *base = strrchr(input_path, '/');
+    const char *base = strrchr(input_path, '/'); // on cherche la derniere occurence de "/" et on point dessous
 
     if (base == NULL)
     {
@@ -124,11 +96,11 @@ static char *nom_sortie_defaut(const char *input_path)
         base++;
     }
 
-    char *out = malloc(strlen("out/") + strlen(base) + strlen(".jpg") + 1);
+    char *out = malloc(strlen("out/") + strlen(base) + 1);
 
     if (out == NULL)
     {
-        fprintf(stderr, "Erreur : allocation impossible pour le nom de sortie\n");
+        fprintf(stderr, "Erreur de malloc dans la fonction nom_fihier dans le main.c\n");
         exit(EXIT_FAILURE);
     }
 
@@ -136,52 +108,20 @@ static char *nom_sortie_defaut(const char *input_path)
 
     char *point = strrchr(out, '.');
 
-    if (point != NULL)
-    {
-        strcpy(point, ".jpg");
-    }
-    else
-    {
-        strcat(out, ".jpg");
-    }
-
+    
+    strcpy(point, ".jpg");
+    
+    
     return out;
 }
 
 static echantillonage lire_sample(const char *s)
 {
-    echantillonage mode = mode_defaut();
+    echantillonage mode;
 
-    if (strcmp(s, "h1v1") == 0)
-    {
-        mode.h1 = 1;
-        mode.v1 = 1;
-        mode.h2 = 1;
-        mode.v2 = 1;
-        mode.h3 = 1;
-        mode.v3 = 1;
-    }
-    else if (strcmp(s, "h2v1") == 0)
-    {
-        mode.h1 = 2;
-        mode.v1 = 1;
-        mode.h2 = 1;
-        mode.v2 = 1;
-        mode.h3 = 1;
-        mode.v3 = 1;
-    }
-    else if (strcmp(s, "h2v2") == 0)
-    {
-        mode.h1 = 2;
-        mode.v1 = 2;
-        mode.h2 = 1;
-        mode.v2 = 1;
-        mode.h3 = 1;
-        mode.v3 = 1;
-    }
-    else
-    {
-        if (sscanf(s, "%dx%d,%dx%d,%dx%d",
+   
+    
+        if (sscanf(s, "%dx%d,%dx%d,%dx%d", // recuperation des parametre de sample
                    &mode.h1, &mode.v1,
                    &mode.h2, &mode.v2,
                    &mode.h3, &mode.v3) != 6)
@@ -189,11 +129,11 @@ static echantillonage lire_sample(const char *s)
             fprintf(stderr, "Erreur : format --sample invalide : %s\n", s);
             exit(EXIT_FAILURE);
         }
-    }
+    
 
-    if (!sample_valide(mode))
+    if (!test_de_validation(mode))
     {
-        fprintf(stderr, "Erreur : sous-echantillonnage illegal : %s\n", s);
+        fprintf(stderr, "Erreur : sous-echantillonnage inacceptable : %s\n", s);
         exit(EXIT_FAILURE);
     }
 
@@ -206,8 +146,8 @@ static Options lire_options(int argc, char **argv)
 
     opt.input_path = NULL;
     opt.output_path = NULL;
-    opt.mode = mode_defaut();
-    opt.output_allocated = 0;
+    opt.mode = mode_simple();
+
 
     for (int i = 1; i < argc; i++)
     {
@@ -219,7 +159,8 @@ static Options lire_options(int argc, char **argv)
         else if (strncmp(argv[i], "--outfile=", 10) == 0)
         {
             opt.output_path = argv[i] + 10;
-            opt.output_allocated = 0;
+            fr=false;
+           
 
             if (opt.output_path[0] == '\0')
             {
@@ -232,18 +173,8 @@ static Options lire_options(int argc, char **argv)
             const char *s = argv[i] + 9;
             opt.mode = lire_sample(s);
         }
-        else if (argv[i][0] == '-')
-        {
-            fprintf(stderr, "Option inconnue : %s\n", argv[i]);
-            exit(EXIT_FAILURE);
-        }
         else
         {
-            if (opt.input_path != NULL)
-            {
-                fprintf(stderr, "Erreur : plusieurs fichiers d'entree donnes\n");
-                exit(EXIT_FAILURE);
-            }
 
             opt.input_path = argv[i];
         }
@@ -257,8 +188,9 @@ static Options lire_options(int argc, char **argv)
 
     if (opt.output_path == NULL)
     {
-        opt.output_path = nom_sortie_defaut(opt.input_path);
-        opt.output_allocated = 1;
+        opt.output_path = nom_fichier_de_sortie_default(opt.input_path);
+        fr=true;
+        
     }
 
     return opt;
@@ -279,13 +211,13 @@ int main(int argc, char **argv)
 
     if (out == NULL)
     {
-        perror("Erreur : impossible d'ouvrir le fichier de sortie");
+        perror("erreur d'ouverture de fichier ");
 
-        if (opt.output_allocated)
+        if (fr)
         {
             free(opt.output_path);
         }
-
+        
         return EXIT_FAILURE;
     }
 
@@ -293,7 +225,7 @@ int main(int argc, char **argv)
 
     if (!p6)
     {
-        mode = mode_defaut();
+        mode = mode_simple();
     }
 
     int mcu_width = 8 * mode.h1;
@@ -353,20 +285,6 @@ int main(int argc, char **argv)
 
             MCU *dct = DCT_generale(&bloc, mode);
 
-            if (dct == NULL)
-            {
-                fprintf(stderr, "Erreur : DCT_generale a retourne NULL\n");
-
-                fclose(out);
-                free(res.pixels);
-
-                if (opt.output_allocated)
-                {
-                    free(opt.output_path);
-                }
-
-                return EXIT_FAILURE;
-            }
 
             format_zigzag zz = zig_zag(dct, mode);
             zz = quantification(zz, mode);
@@ -402,9 +320,9 @@ int main(int argc, char **argv)
     fclose(out);
     free(res.pixels);
 
-    if (opt.output_allocated)
+    if (fr)
     {
-        free(opt.output_path);
+       free(opt.output_path);
     }
 
     return EXIT_SUCCESS;
