@@ -240,13 +240,13 @@ int main(int argc, char **argv)
     HuffCode huff_DC_CbCr[256] = {0};
     HuffCode huff_AC_CbCr[256] = {0};
 
-    build_huffman_table(
+    table_de_huffman(
         huff_DC_Y,
         htables_nb_symb_per_lengths[0][0],
         htables_symbols[0][0]
     );
 
-    build_huffman_table(
+    table_de_huffman(
         huff_AC_Y,
         htables_nb_symb_per_lengths[1][0],
         htables_symbols[1][0]
@@ -254,13 +254,13 @@ int main(int argc, char **argv)
 
     if (p6)
     {
-        build_huffman_table(
+        table_de_huffman(
             huff_DC_CbCr,
             htables_nb_symb_per_lengths[0][1],
             htables_symbols[0][1]
         );
 
-        build_huffman_table(
+        table_de_huffman(
             huff_AC_CbCr,
             htables_nb_symb_per_lengths[1][1],
             htables_symbols[1][1]
