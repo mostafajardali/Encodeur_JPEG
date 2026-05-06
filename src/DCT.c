@@ -8,119 +8,152 @@
 
 #define PI 3.14159265358979323846
 
-static double COS_TABLE[8][8];
-static bool initialized = false;
+double table_cos[8][8];
+bool debut = false;
 
-void init_dct_tables()
+// Stockage des valeurs apparaissant dans les formules afin d'éviter les calculs redondants
+void remplir_table_cos()
 {
     for (int i = 0; i < 8; i++)
     {
         for (int x = 0; x < 8; x++)
         {
-            COS_TABLE[i][x] = cos((2 * x + 1) * i * PI / 16.0);
+            table_cos[i][x] = cos((2 * x + 1) * i * PI / 16.0);
         }
     }
-    initialized = true;
+    debut = true;
 }
 
+// Le coefficient C
 double C(int n)
 {
-    return (n == 0) ? (1.0 / sqrt(2.0)) : 1.0;
+    if (n == 0)
+    {
+        return 1.0 / sqrt(2.0);
+    }
+    return 1.0;
 }
 
-void dct_1d(double *in, double *out)
+// La fonction DCT unidimensionnelle appliquée sur une ligne
+void dct_unidim(double *entree, double *sortie)
 {
     for (int i = 0; i < 8; i++)
     {
         double s = 0;
         for (int x = 0; x < 8; x++)
         {
-            s += in[x] * COS_TABLE[i][x];
+            s += entree[x] * table_cos[i][x];
         }
-        out[i] = s * (C(i) / 2.0);
+        sortie[i] = s * (C(i) / 2.0);
     }
 }
 
-void appliquer_dct_2d(double bloc[8][8])
+// La fonction DCT bidimensionnelle
+void dct_bidim(double bloc[8][8])
 {
-    double temp[8][8];
-    double vecteur_in[8], vecteur_out[8];
+    double M[8][8]; // Matrice intermédiaire
+    double entree[8];
+    double sortie[8];
 
     for (int i = 0; i < 8; i++)
     {
         for (int j = 0; j < 8; j++)
-            vecteur_in[j] = bloc[i][j];
-        dct_1d(vecteur_in, vecteur_out);
+        {
+            entree[j] = bloc[i][j];
+        }
+        dct_unidim(entree, sortie);
         for (int j = 0; j < 8; j++)
-            temp[i][j] = vecteur_out[j];
+        {
+            M[i][j] = sortie[j];
+        }
     }
 
     for (int j = 0; j < 8; j++)
     {
         for (int i = 0; i < 8; i++)
-            vecteur_in[i] = temp[i][j];
-        dct_1d(vecteur_in, vecteur_out);
+        {
+            entree[i] = M[i][j];
+        }
+        dct_unidim(entree, sortie);
         for (int i = 0; i < 8; i++)
-            bloc[i][j] = vecteur_out[i];
+        {
+            bloc[i][j] = sortie[i];
+        }
     }
 }
 
+// La fonction DCT finale
 MCU *DCT_generale(MCU *mcu, echantillonage mode)
 {
-    if (!initialized)
-        init_dct_tables();
+    if (!debut)
+        remplir_table_cos();
 
     MCU *res = calloc(1, sizeof(MCU));
     if (res == NULL)
     {
-        fprintf(stderr, "Erreur de calloc\n");
+        fprintf(stderr, "Erreur!\n");
         exit(EXIT_FAILURE);
     }
 
-    double bloc_temp[8][8];
+    double M[8][8]; // Matrice intermédiaire utilisée lors des calculs
 
+    // Remplissage de Y
     for (int b = 0; b < mode.h1 * mode.v1; b++)
     {
         for (int x = 0; x < 8; x++)
         {
             for (int y = 0; y < 8; y++)
-                bloc_temp[x][y] = (double)mcu->Y[b][x][y] - 128.0;
+            {
+                M[x][y] = (double)mcu->Y[b][x][y] - 128.0;
+            }
         }
-        appliquer_dct_2d(bloc_temp);
+        dct_bidim(M);
         for (int x = 0; x < 8; x++)
         {
             for (int y = 0; y < 8; y++)
-                res->Y[b][x][y] = (int16_t)round(bloc_temp[x][y]);
+            {
+                res->Y[b][x][y] = (int16_t)round(M[x][y]);
+            }
         }
     }
 
+    // Remplissage de Cb
     for (int b = 0; b < mode.h2 * mode.v2; b++)
     {
         for (int x = 0; x < 8; x++)
         {
             for (int y = 0; y < 8; y++)
-                bloc_temp[x][y] = (double)mcu->Cb[b][x][y] - 128.0;
+            {
+                M[x][y] = (double)mcu->Cb[b][x][y] - 128.0;
+            }
         }
-        appliquer_dct_2d(bloc_temp);
+        dct_bidim(M);
         for (int x = 0; x < 8; x++)
         {
             for (int y = 0; y < 8; y++)
-                res->Cb[b][x][y] = (int16_t)round(bloc_temp[x][y]);
+            {
+                res->Cb[b][x][y] = (int16_t)round(M[x][y]);
+            }
         }
     }
 
+    // Remplissage de Cr
     for (int b = 0; b < mode.h3 * mode.v3; b++)
     {
         for (int x = 0; x < 8; x++)
         {
             for (int y = 0; y < 8; y++)
-                bloc_temp[x][y] = (double)mcu->Cr[b][x][y] - 128.0;
+            {
+                M[x][y] = (double)mcu->Cr[b][x][y] - 128.0;
+            }
         }
-        appliquer_dct_2d(bloc_temp);
+        dct_bidim(M);
         for (int x = 0; x < 8; x++)
         {
             for (int y = 0; y < 8; y++)
-                res->Cr[b][x][y] = (int16_t)round(bloc_temp[x][y]);
+            {
+                res->Cr[b][x][y] = (int16_t)round(M[x][y]);
+            }
         }
     }
 
