@@ -22,9 +22,9 @@ int pred_Y = 0;
 int pred_Cb = 0;
 int pred_Cr = 0;
 
-int p6 = 0;
+int p6 = 0;// pour voire si l'image est de format p5 ou p6
 
-bool fr = false;
+bool fr = false; // c'est pour faire free si on a utiliser le fonction nom_fichier_de_sortie_default (malloc)
 
 typedef struct
 {
@@ -67,20 +67,20 @@ int test_de_validation(echantillonage mode)
 
 static void afficher_aide_stdout(char *prog)
 {
-    printf("Usage: %s [--outfile=sortie.jpg] [--sample=h1v1|h2v1|h2v2|HxV,HxV,HxV] image.pgm/image.ppm\n", prog);
+    printf("Usage: %s [--outfile=sortie.jpg] [--sample=HxV,HxV,HxV] image.pgm|image.ppm\n", prog);
     printf("Options:\n");
-    printf("  --help                     Affiche cette aide\n");
-    printf("  --outfile=FICHIER          Choisit le fichier JPEG de sortie\n");
-    printf("  --sample=HxV,HxV,HxV       Exemple : --sample=4x1,2x1,4x1\n");
+    printf("  --help                      Affiche methode d'utilisation\n");
+    printf(" --outfile=chemin de fichier de sortie         Choisit le fichier JPEG de sortie\n");
+    printf("  --sample=HxV,HxV,HxV \n"    );
 }
 
 static void afficher_aide_stderr(char *prog)
 {
-    fprintf(stderr, "Usage: %s [--outfile=sortie.jpg] [--sample=h1v1|h2v1|h2v2|HxV,HxV,HxV] image.pgm/image.ppm\n", prog);
+    fprintf(stderr, "Usage: %s [--outfile=sortie.jpg] [--sample=HxV,HxV,HxV] image.pgm|image.ppm\n", prog);
     fprintf(stderr, "Options:\n");
-    fprintf(stderr, "  --help                     Affiche cette aide\n");
-    fprintf(stderr, "  --outfile=FICHIER          Choisit le fichier JPEG de sortie\n");
-    fprintf(stderr, "  --sample=HxV,HxV,HxV       Exemple : --sample=4x1,2x1,4x1\n");
+    fprintf(stderr, "  --help                     Affiche methode d'utilisation\n");
+    fprintf(stderr, "  --outfile=chemin de fichier de sortie         Choisit le fichier JPEG de sortie\n");
+    fprintf(stderr, "  --sample=HxV,HxV,HxV \n");
 }
 
 static char *nom_fichier_de_sortie_default(const char *input_path)
@@ -124,7 +124,7 @@ static echantillonage lire_sample(const char *s)
         if (sscanf(s, "%dx%d,%dx%d,%dx%d", // recuperation des parametre de sample
                    &mode.h1, &mode.v1,
                    &mode.h2, &mode.v2,
-                   &mode.h3, &mode.v3) != 6)
+                   &mode.h3, &mode.v3) != 6)//verification que c bien 6 entree 
         {
             fprintf(stderr, "Erreur : format --sample invalide : %s\n", s);
             exit(EXIT_FAILURE);
