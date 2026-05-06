@@ -15,14 +15,16 @@ ImageYCbCr transformation(char *image, int *p6)
         exit(EXIT_FAILURE);
     }
     char p[3];
-
+    ImageYCbCr img;
     int maxval;
-   
-    if ( fscanf(file, "%2s", p) != 1) {
-        fprintf(stderr, "Erreur \n");
+ 
+    if (fscanf(file, "%2s %d %d %d", p, &img.width, &img.height, &maxval) != 4)
+    {
+        fprintf(stderr, "Erreur\n");
+        fclose(file);
         exit(EXIT_FAILURE);
     }
-    
+
     bool est_p6 = strcmp(p, "P6") == 0;
     bool est_p5 = strcmp(p, "P5") == 0;
 
@@ -31,19 +33,7 @@ ImageYCbCr transformation(char *image, int *p6)
         perror("fihcier invalide !!");
         exit(EXIT_FAILURE);
     }
-
-    ImageYCbCr img;
-
     
-    if (fscanf(file, "%d %d", &img.width, &img.height) != 2) {
-        fprintf(stderr, "Erreur \n");
-        exit(EXIT_FAILURE);
-    }
-
-    if (fscanf(file, "%d", &maxval) != 1) {
-        fprintf(stderr, "Erreur \n");
-        exit(EXIT_FAILURE);
-    }
     fgetc(file);
 
     YCbCr *res = malloc(sizeof(YCbCr) * img.height * img.width);
