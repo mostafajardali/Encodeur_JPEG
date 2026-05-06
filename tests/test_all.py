@@ -86,7 +86,7 @@ def run_and_check(scenario):
     logger.info(f"Commande : {' '.join(command)}")
     success_expected = scenario.get("should_succeed", True)
     pattern = scenario.get("expect_pattern", "")
-    timeout = scenario.get("timeout", 30.0)
+    timeout = scenario.get("timeout", 10.0)
     # --- Exécution sous limite de temps ---
     try:
         res = subprocess.run(command, capture_output=True, text=True, timeout=timeout)
