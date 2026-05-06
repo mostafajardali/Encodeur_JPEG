@@ -66,8 +66,7 @@ ImageYCbCr transformation(char *image, int *p6)
             res[i].Cr = 0.5 * pixel.R - 0.4187 * pixel.G - 0.0813 * pixel.B + 128;
         }
     }
-    else if (est_p5)
-    {
+    else {
         *p6 = 0;
         for (int i = 0; i < img.height * img.width; i++)
         {
@@ -82,9 +81,6 @@ ImageYCbCr transformation(char *image, int *p6)
 
             res[i].Y = pixel;
         }
-    }else{
-        fprintf(stderr, "Erreur : format non supporte\n");
-        exit(EXIT_FAILURE);
     }
 
     fclose(file);
