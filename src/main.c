@@ -28,10 +28,9 @@ bool fr = false; // c'est pour faire free si on a utiliser le fonction nom_fichi
 
 typedef struct
 {
-    char *input_path;
-    char *output_path;
-    echantillonage mode;
-} Options;
+    char *fichier_entrant;
+    char *fichier_resultat;
+} fichier_entree_sortie;
 
 static echantillonage mode_simple()
 {
@@ -83,13 +82,13 @@ static void afficher_aide_stderr(char *prog)
     fprintf(stderr, "  --sample=HxV,HxV,HxV \n");
 }
 
-static char *nom_fichier_de_sortie_default(const char *input_path)
+static char *nom_fichier_de_sortie_default(const char *fichier_entree)
 {
-    const char *base = strrchr(input_path, '/'); // on cherche la derniere occurence de "/" et on point dessous
+    const char *base = strrchr(fichier_entree, '/'); // on cherche la derniere occurence de "/" et on point dessous
 
     if (base == NULL)
     {
-        base = input_path;
+        base = fichier_entree;
     }
     else
     {
@@ -115,12 +114,26 @@ static char *nom_fichier_de_sortie_default(const char *input_path)
     return out;
 }
 
-static echantillonage lire_sample(const char *s)
+static echantillonage lire_sample(int argc, char **argv)
 {
-    echantillonage mode;
-
+    echantillonage mode=mode_simple();
    
-    
+     char *s =NULL;
+
+        for (int i = 1; i < argc; i++)
+    {
+        if (strncmp(argv[i], "--sample=", 9) == 0)
+        {
+            s = argv[i] + 9;
+           
+        }
+    }
+
+     if (s == NULL)
+    {
+        return mode;
+    }
+
         if (sscanf(s, "%dx%d,%dx%d,%dx%d", // recuperation des parametre de sample
                    &mode.h1, &mode.v1,
                    &mode.h2, &mode.v2,
@@ -140,15 +153,10 @@ static echantillonage lire_sample(const char *s)
     return mode;
 }
 
-static Options lire_options(int argc, char **argv)
-{
-    Options opt;
-
-    opt.input_path = NULL;
-    opt.output_path = NULL;
-    opt.mode = mode_simple();
-
-
+static fichier_entree_sortie lire_attribut(int argc, char **argv){
+    fichier_entree_sortie attributs;
+    attributs.fichier_entrant  = NULL;
+    attributs.fichier_resultat = NULL;
     for (int i = 1; i < argc; i++)
     {
         if (strcmp(argv[i], "--help") == 0)
@@ -158,11 +166,11 @@ static Options lire_options(int argc, char **argv)
         }
         else if (strncmp(argv[i], "--outfile=", 10) == 0)
         {
-            opt.output_path = argv[i] + 10;
+            attributs.fichier_resultat = argv[i] + 10;
             fr=false;
            
 
-            if (opt.output_path[0] == '\0')
+            if (attributs.fichier_resultat[0] == '\0')
             {
                 fprintf(stderr, "Erreur : --outfile ne peut pas etre vide\n");
                 exit(EXIT_FAILURE);
@@ -170,31 +178,30 @@ static Options lire_options(int argc, char **argv)
         }
         else if (strncmp(argv[i], "--sample=", 9) == 0)
         {
-            const char *s = argv[i] + 9;
-            opt.mode = lire_sample(s);
+            continue;
         }
         else
         {
 
-            opt.input_path = argv[i];
+            attributs.fichier_entrant = argv[i];
         }
     }
-
-    if (opt.input_path == NULL)
+    if (attributs.fichier_entrant == NULL)
     {
         afficher_aide_stderr(argv[0]);
         exit(EXIT_FAILURE);
     }
 
-    if (opt.output_path == NULL)
+    if (attributs.fichier_resultat == NULL)
     {
-        opt.output_path = nom_fichier_de_sortie_default(opt.input_path);
+       attributs.fichier_resultat = nom_fichier_de_sortie_default(attributs.fichier_entrant);
         fr=true;
         
     }
+    return attributs;
 
-    return opt;
 }
+
 
 int main(int argc, char **argv)
 {
@@ -204,10 +211,10 @@ int main(int argc, char **argv)
         return EXIT_FAILURE;
     }
 
-    Options opt = lire_options(argc, argv);
-    echantillonage mode = opt.mode;
+    fichier_entree_sortie opt = lire_attribut(argc, argv);
+    echantillonage mode =  lire_sample(argc, argv);
 
-    FILE *out = fopen(opt.output_path, "wb");
+    FILE *out = fopen(opt.fichier_resultat, "wb");
 
     if (out == NULL)
     {
@@ -215,13 +222,13 @@ int main(int argc, char **argv)
 
         if (fr)
         {
-            free(opt.output_path);
+            free(opt.fichier_resultat);
         }
         
         return EXIT_FAILURE;
     }
 
-    ImageYCbCr res = transformation(opt.input_path, &p6);
+    ImageYCbCr res = transformation(opt.fichier_entrant, &p6);
 
     if (!p6)
     {
@@ -322,7 +329,7 @@ int main(int argc, char **argv)
 
     if (fr)
     {
-       free(opt.output_path);
+       free(opt.fichier_resultat);
     }
 
     return EXIT_SUCCESS;
