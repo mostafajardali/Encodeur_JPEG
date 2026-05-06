@@ -26,11 +26,15 @@ int p6 = 0;// pour voire si l'image est de format p5 ou p6
 
 bool fr = false; // c'est pour faire free si on a utiliser le fonction nom_fichier_de_sortie_default (malloc)
 
+
+
 typedef struct
 {
     char *fichier_entrant;
     char *fichier_resultat;
 } fichier_entree_sortie;
+
+
 
 static echantillonage mode_simple()
 {
@@ -71,6 +75,7 @@ static void afficher_aide_stdout(char *prog)
     printf("  --help                      Affiche methode d'utilisation\n");
     printf(" --outfile=chemin de fichier de sortie         Choisit le fichier JPEG de sortie\n");
     printf("  --sample=HxV,HxV,HxV \n"    );
+    printf("  --DCT=1|2|3        1:dct_optimal 2:dct_moyenne 3:dct_naive \n"    );
 }
 
 static void afficher_aide_stderr(char *prog)
@@ -80,6 +85,7 @@ static void afficher_aide_stderr(char *prog)
     fprintf(stderr, "  --help                     Affiche methode d'utilisation\n");
     fprintf(stderr, "  --outfile=chemin de fichier de sortie         Choisit le fichier JPEG de sortie\n");
     fprintf(stderr, "  --sample=HxV,HxV,HxV \n");
+    fprintf(stderr,"  --DCT=1|2|3        1:dct_optimal 2:dct_moyenne 3:dct_naive \n" );
 }
 
 static char *nom_fichier_de_sortie_default(const char *fichier_entree)
@@ -153,10 +159,11 @@ static echantillonage lire_sample(int argc, char **argv)
     return mode;
 }
 
-static fichier_entree_sortie lire_attribut(int argc, char **argv){
+static fichier_entree_sortie lire_attribut(int argc, char **argv,uint8_t *choix_dct){
     fichier_entree_sortie attributs;
     attributs.fichier_entrant  = NULL;
     attributs.fichier_resultat = NULL;
+    char *s =NULL;
     for (int i = 1; i < argc; i++)
     {
         if (strcmp(argv[i], "--help") == 0)
@@ -179,6 +186,8 @@ static fichier_entree_sortie lire_attribut(int argc, char **argv){
         else if (strncmp(argv[i], "--sample=", 9) == 0)
         {
             continue;
+        }else if(strncmp(argv[i], "--DCT=", 6) == 0){
+            s=argv[i] + 6;
         }
         else
         {
@@ -191,6 +200,28 @@ static fichier_entree_sortie lire_attribut(int argc, char **argv){
         afficher_aide_stderr(argv[0]);
         exit(EXIT_FAILURE);
     }
+
+    int tmp;
+    if (s==NULL)
+    {
+        *choix_dct=1;
+    }else{
+         if (sscanf(s, "%d", &tmp ) != 1)
+                  
+        {
+            fprintf(stderr, "Erreur : format --DCT invalide : %s\n", s);
+            exit(EXIT_FAILURE);
+        }
+        if (tmp<1 || tmp>3)
+        {
+            fprintf(stderr, "Erreur : DCT inacceptable : %s\n", s);
+            
+            exit(EXIT_FAILURE);
+        }
+        
+        *choix_dct = (uint8_t)tmp;
+    }
+    
 
     if (attributs.fichier_resultat == NULL)
     {
@@ -210,9 +241,10 @@ int main(int argc, char **argv)
         afficher_aide_stderr(argv[0]);
         return EXIT_FAILURE;
     }
-
-    fichier_entree_sortie opt = lire_attribut(argc, argv);
+    uint8_t choix;
+    fichier_entree_sortie opt = lire_attribut(argc, argv, &choix);
     echantillonage mode =  lire_sample(argc, argv);
+   
 
     FILE *out = fopen(opt.fichier_resultat, "wb");
 
@@ -290,7 +322,18 @@ int main(int argc, char **argv)
         {
             MCU bloc = decoupe(&res, x, y, mode);
 
-            MCU *dct = DCT_generale(&bloc, mode);
+            MCU *dct = NULL;
+            if (choix==1)
+            {
+                dct=DCT_optimale(&bloc, mode);
+            }else if (choix==2)
+            {
+                dct=DCT_intermediare(&bloc, mode);
+            }else if (choix==3)
+            {
+                dct=DCT_naive(&bloc, mode);
+            }
+            
 
 
             format_zigzag zz = zig_zag(dct, mode);
