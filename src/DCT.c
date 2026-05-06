@@ -8,6 +8,9 @@
 
 #define PI 3.14159265358979323846
 
+double tab_cos_a[8];
+double tab_cos_b[8];
+
 double table_cos[8][8];
 bool debut = false;
 
@@ -83,7 +86,7 @@ void dct_bidim(double bloc[8][8])
 }
 
 // La fonction DCT finale
-MCU *DCT_generale(MCU *mcu, echantillonage mode)
+MCU *DCT_optimale(MCU *mcu, echantillonage mode)
 {
     if (!debut)
         remplir_table_cos();
@@ -91,7 +94,7 @@ MCU *DCT_generale(MCU *mcu, echantillonage mode)
     MCU *res = calloc(1, sizeof(MCU));
     if (res == NULL)
     {
-        fprintf(stderr, "Erreur!\n");
+        fprintf(stderr, "Erreur!");
         exit(EXIT_FAILURE);
     }
 
@@ -153,6 +156,163 @@ MCU *DCT_generale(MCU *mcu, echantillonage mode)
             for (int y = 0; y < 8; y++)
             {
                 res->Cr[b][x][y] = (int16_t)round(M[x][y]);
+            }
+        }
+    }
+
+    return res;
+}
+
+CoeffDCT DCT(MCU *mcu, int i, int j, echantillonage mode)
+{
+
+    CoeffDCT r = {{0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}};
+
+    for (int z = 0; z < 8; z++)
+    {
+        tab_cos_a[z] = cos((2 * z + 1) * i * PI / 16.0);
+        tab_cos_b[z] = cos((2 * z + 1) * j * PI / 16.0);
+    }
+
+    for (int x = 0; x < 8; x++)
+    {
+        for (int y = 0; y < 8; y++)
+        {
+            for (int b = 0; b < mode.h1 * mode.v1; b++)
+            {
+                r.Y[b] += (mcu->Y[b][x][y] - 128.0) * tab_cos_a[x] * tab_cos_b[y];
+            }
+
+            for (int b = 0; b < mode.h2 * mode.v2; b++)
+            {
+                r.Cb[b] += (mcu->Cb[b][x][y] - 128.0) * tab_cos_a[x] * tab_cos_b[y];
+            }
+
+            for (int b = 0; b < mode.h3 * mode.v3; b++)
+            {
+                r.Cr[b] += (mcu->Cr[b][x][y] - 128.0) * tab_cos_a[x] * tab_cos_b[y];
+            }
+        }
+    }
+
+    for (int b = 0; b < mode.h1 * mode.v1; b++)
+    {
+        r.Y[b] = C(i) * C(j) * r.Y[b] / 4.0;
+    }
+
+    for (int b = 0; b < mode.h2 * mode.v2; b++)
+    {
+        r.Cb[b] = C(i) * C(j) * r.Cb[b] / 4.0;
+    }
+    for (int b = 0; b < mode.h3 * mode.v3; b++)
+    {
+        r.Cr[b] = C(i) * C(j) * r.Cr[b] / 4.0;
+    }
+
+    return r;
+}
+
+MCU *DCT_intermediare(MCU *mcu, echantillonage mode)
+{
+    MCU *res = calloc(1, sizeof(MCU));
+
+    if (res == NULL)
+    {
+        fprintf(stderr, "Erreur!");
+        exit(EXIT_FAILURE);
+    }
+
+    for (int i = 0; i < 8; i++)
+    {
+        for (int j = 0; j < 8; j++)
+        {
+            CoeffDCT f = DCT(mcu, i, j, mode);
+            for (int b = 0; b < mode.h1 * mode.v1; b++)
+            {
+                res->Y[b][i][j] = f.Y[b];
+            }
+            for (int b = 0; b < mode.h2 * mode.v2; b++)
+            {
+                res->Cb[b][i][j] = f.Cb[b];
+            }
+            for (int b = 0; b < mode.h3 * mode.v3; b++)
+            {
+                res->Cr[b][i][j] = f.Cr[b];
+            }
+        }
+    }
+
+    return res;
+}
+
+MCU *DCT_naive(MCU *mcu, echantillonage mode)
+{
+    MCU *res = calloc(1, sizeof(MCU));
+    if (res == NULL)
+    {
+        fprintf(stderr, "Erreur!");
+        exit(EXIT_FAILURE);
+    }
+
+    for (int b = 0; b < mode.h1 * mode.v1; b++)
+    {
+        for (int i = 0; i < 8; i++)
+        {
+            for (int j = 0; j < 8; j++)
+            {
+                double s = 0.0;
+                for (int x = 0; x < 8; x++)
+                {
+                    for (int y = 0; y < 8; y++)
+                    {
+                        s += ((double)mcu->Y[b][x][y] - 128.0) *
+                             cos((2 * x + 1) * i * PI / 16.0) *
+                             cos((2 * y + 1) * j * PI / 16.0);
+                    }
+                }
+                res->Y[b][i][j] = (int16_t)round(0.25 * C(i) * C(j) * s);
+            }
+        }
+    }
+
+    for (int b = 0; b < mode.h2 * mode.v2; b++)
+    {
+        for (int i = 0; i < 8; i++)
+        {
+            for (int j = 0; j < 8; j++)
+            {
+                double s = 0.0;
+                for (int x = 0; x < 8; x++)
+                {
+                    for (int y = 0; y < 8; y++)
+                    {
+                        s += ((double)mcu->Cb[b][x][y] - 128.0) *
+                             cos((2 * x + 1) * i * PI / 16.0) *
+                             cos((2 * y + 1) * j * PI / 16.0);
+                    }
+                }
+                res->Cb[b][i][j] = (int16_t)round(0.25 * C(i) * C(j) * s);
+            }
+        }
+    }
+
+    for (int b = 0; b < mode.h3 * mode.v3; b++)
+    {
+        for (int i = 0; i < 8; i++)
+        {
+            for (int j = 0; j < 8; j++)
+            {
+                double s = 0.0;
+                for (int x = 0; x < 8; x++)
+                {
+                    for (int y = 0; y < 8; y++)
+                    {
+                        s += ((double)mcu->Cr[b][x][y] - 128.0) *
+                             cos((2 * x + 1) * i * PI / 16.0) *
+                             cos((2 * y + 1) * j * PI / 16.0);
+                    }
+                }
+                res->Cr[b][i][j] = (int16_t)round(0.25 * C(i) * C(j) * s);
             }
         }
     }
