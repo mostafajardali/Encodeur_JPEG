@@ -26,7 +26,6 @@ void encode_AC(double T[64], HuffCode table_AC[256],bs *flux)
             if (all_zero)
             {
                 HuffCode h = table_AC[0x00]; // EOB
-                //print_bits(h.code, h.length);
                 ecriture_flux(h.code,h.length,flux);
                 break;
             }
@@ -36,7 +35,6 @@ void encode_AC(double T[64], HuffCode table_AC[256],bs *flux)
             if (nb_zeros == 16)
             {
                 HuffCode h = table_AC[0xF0]; // ZRL
-                //print_bits(h.code, h.length);
                 ecriture_flux(h.code,h.length,flux);
                 nb_zeros = 0;
             }
@@ -51,12 +49,9 @@ void encode_AC(double T[64], HuffCode table_AC[256],bs *flux)
             ecriture_flux(h.code,h.length,flux);
             ecriture_flux(bits,m,flux);
 
-            // print_bits(h.code, h.length); // Huffman
-            // print_bits(bits, m);          // amplitude
 
             nb_zeros = 0;
         }
     }
 
-    //printf("\n");
 }

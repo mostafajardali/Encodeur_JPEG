@@ -15,6 +15,5 @@ uint16_t amplitude_bits(int value, uint8_t mag);
 
 void encode_DC(int dc, int *dc_prec, HuffCode table[256],bs *flux);
 
-void print_bits(uint16_t value, int length);
 
 #endif
