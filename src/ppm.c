@@ -18,6 +18,7 @@ void lecture_header(Lecture *lecture,char* image){
         {
             
             fprintf(stderr, "Erreur ouverture de fichier\n");
+            fclose(file_image);
             exit(EXIT_FAILURE);
         }
         

@@ -465,6 +465,36 @@ LIMITS = {
      }
 }
 
+def test_ppm_erreurs_header(tmp_path):
+    missing = tmp_path / "missing.ppm"
+
+    run_and_check({
+        "id": "Fichier inexistant",
+        "cmd": [exe, f"--outfile={tmp_path}/missing.jpg", str(missing)],
+        "should_succeed": False,
+        "expect_pattern": "Erreur|erreur|ouverture"
+    })
+
+    bad_header = tmp_path / "bad_header.ppm"
+    bad_header.write_bytes(b"P6\n10 10\n")
+
+    run_and_check({
+        "id": "Header PPM incomplet",
+        "cmd": [exe, f"--outfile={tmp_path}/bad_header.jpg", str(bad_header)],
+        "should_succeed": False,
+        "expect_pattern": "Erreur|erreur"
+    })
+
+    bad_magic = tmp_path / "bad_magic.ppm"
+    bad_magic.write_bytes(b"P9\n10 10\n255\n")
+
+    run_and_check({
+        "id": "Format PPM invalide",
+        "cmd": [exe, f"--outfile={tmp_path}/bad_magic.jpg", str(bad_magic)],
+        "should_succeed": False,
+        "expect_pattern": "invalide|Erreur|erreur"
+    })
+
 def str2Ko(s):
     return int(s)//1024
 
