@@ -2,6 +2,7 @@
 #define _PPM_H_
 
 #include <stdint.h>
+#include <stdio.h>
 
 
 
