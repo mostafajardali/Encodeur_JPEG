@@ -24,9 +24,6 @@ MCU decoupe(Lecture *lecture, int bloc_x, int bloc_y, echantillonage mode)
     int largeur_mcu = 8 * mode.h1;
     int hauteur_mcu = 8 * mode.v1;
 
-    int base_x = bloc_x * largeur_mcu;
-    int base_y = bloc_y * hauteur_mcu;
-
     YCbCr *zone = malloc(sizeof(YCbCr) * largeur_mcu * hauteur_mcu);
 
     if (zone == NULL)
@@ -36,21 +33,9 @@ MCU decoupe(Lecture *lecture, int bloc_x, int bloc_y, echantillonage mode)
     }
 
     /*
-        On charge la MCU une seule fois.
-        Pour 4:4:4 -> 8x8
-        Pour 4:2:2 -> 16x8
-        Pour 4:2:0 -> 16x16
+        Ici on lit la MCU complète UNE SEULE FOIS.
     */
-    for (int i = 0; i < hauteur_mcu; i++)
-    {
-        for (int j = 0; j < largeur_mcu; j++)
-        {
-            int x = base_x + j;
-            int y = base_y + i;
-
-            zone[i * largeur_mcu + j] = transformation(lecture, x, y);
-        }
-    }
+    lire_mcu(lecture, bloc_x, bloc_y, mode, zone);
 
     /*
         Découpage de Y
