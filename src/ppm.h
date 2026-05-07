@@ -32,11 +32,7 @@ typedef struct
 }Lecture;
 
 void lecture_header(Lecture *lecture,char* image);
-void transformation(Lecture *lecture,
-              int bloc_x,
-              int bloc_y,
-              echantillonage mode,
-              YCbCr *zone)
+
 
 
 #endif 
