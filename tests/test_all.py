@@ -495,6 +495,35 @@ def test_ppm_erreurs_header(tmp_path):
         "expect_pattern": "invalide|Erreur|erreur"
     })
 
+def test_ppm_pixels_manquants(tmp_path):
+    bad_pixels = tmp_path / "bad_pixels.ppm"
+
+    # Header dit 10x10 P6, donc il faut 10*10*3 = 300 octets,
+    # mais on met seulement quelques octets.
+    bad_pixels.write_bytes(b"P6\n10 10\n255\n\x00\x01\x02\x03")
+
+    run_and_check({
+        "id": "Pixels PPM manquants",
+        "cmd": [exe, f"--outfile={tmp_path}/bad_pixels.jpg", str(bad_pixels)],
+        "should_succeed": False,
+        "expect_pattern": "Erreur|erreur|fread|lecture"
+    })
+
+def test_pgm_pixels_manquants(tmp_path):
+    bad_pixels = tmp_path / "bad_pixels.pgm"
+
+    # Header dit 10x10 P5, donc il faut 100 octets,
+    # mais on met seulement 3 octets.
+    bad_pixels.write_bytes(b"P5\n10 10\n255\n\x00\x01\x02")
+
+    run_and_check({
+        "id": "Pixels PGM manquants",
+        "cmd": [exe, f"--outfile={tmp_path}/bad_pixels_pgm.jpg", str(bad_pixels)],
+        "should_succeed": False,
+        "expect_pattern": "Erreur|erreur|fread|lecture"
+    })
+
+    
 def str2Ko(s):
     return int(s)//1024
 

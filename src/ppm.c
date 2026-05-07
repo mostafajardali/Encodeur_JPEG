@@ -40,10 +40,10 @@ void lecture_header(Lecture *lecture,char* image){
         {
             lecture->p6=0;
         }else{
-             perror("fihcier invalide !!");
+            fprintf(stderr, "Fichier invalide\n");
+            fclose(file_image);
             exit(EXIT_FAILURE);
         }
-        
         fgetc(file_image);
         lecture->file=file_image;
         lecture->indice_debut=ftell(file_image);
