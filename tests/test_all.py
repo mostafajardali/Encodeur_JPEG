@@ -23,6 +23,31 @@ invader_jpg =  out_dir/"invader.jpg"
 motif = "../out/"
 bloated_invader = f"{invader_jpg.parent}/" + motif * ((4095 - len(str(invader_jpg)))//len(motif)) + invader_jpg.name
 
+def write_p5(path, w, h):
+    data = bytearray()
+    for y in range(h):
+        for x in range(w):
+            data.append((x * 17 + y * 31) % 256)
+
+    path.write_bytes(
+        f"P5\n{w} {h}\n255\n".encode() + bytes(data)
+    )
+
+
+def write_p6(path, w, h):
+    data = bytearray()
+    for y in range(h):
+        for x in range(w):
+            data.extend([
+                (x * 17 + y * 3) % 256,
+                (x * 5 + y * 19) % 256,
+                (x * 11 + y * 7) % 256,
+            ])
+
+    path.write_bytes(
+        f"P6\n{w} {h}\n255\n".encode() + bytes(data)
+    )
+
 def pytest_error(message, command="", stdout="", stderr=""):
     """Formatage propre des erreurs pour l'étudiant."""
     command_str = " ".join(command)
@@ -338,6 +363,53 @@ def test_integration(category, quality_check, subtests):
             with subtests.test(msg=scenario["id"]):
                 run_and_check(scenario)
                 quality_check(category,scenario)
+            
+def test_bande_bords(tmp_path):
+    """
+    Teste la lecture par bande avec des dimensions non multiples de 8/16.
+    Cela force la duplication du dernier pixel à droite et de la dernière ligne en bas.
+    """
+
+    pgm = tmp_path / "bande_13x10.pgm"
+    ppm = tmp_path / "bande_13x10.ppm"
+    ppm_420 = tmp_path / "bande_17x17.ppm"
+
+    write_p5(pgm, 13, 10)
+    write_p6(ppm, 13, 10)
+    write_p6(ppm_420, 17, 17)
+
+    scenarios = [
+        {
+            "id": "Bande P5 13x10",
+            "cmd": [exe, f"--outfile={tmp_path}/bande_p5.jpg", str(pgm)],
+            "ref": str(pgm),
+            "out": f"{tmp_path}/bande_p5.jpg",
+            "should_succeed": True,
+        },
+        {
+            "id": "Bande P6 13x10",
+            "cmd": [exe, f"--outfile={tmp_path}/bande_p6.jpg", str(ppm)],
+            "ref": str(ppm),
+            "out": f"{tmp_path}/bande_p6.jpg",
+            "should_succeed": True,
+        },
+        {
+            "id": "Bande P6 17x17 avec 4:2:0",
+            "cmd": [
+                exe,
+                f"--outfile={tmp_path}/bande_p6_420.jpg",
+                "--sample=2x2,1x1,1x1",
+                str(ppm_420),
+            ],
+            "ref": str(ppm_420),
+            "out": f"{tmp_path}/bande_p6_420.jpg",
+            "se": "2x2,1x1,1x1",
+            "should_succeed": True,
+        },
+    ]
+
+    for scenario in scenarios:
+        run_and_check(scenario)
 
 
 
