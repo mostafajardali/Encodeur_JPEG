@@ -13,8 +13,6 @@ typedef struct
     int h3;
     int v3;
     
-
-
 }echantillonage;
 
 
@@ -25,6 +23,6 @@ typedef struct
     double Cr[4][8][8];
 } MCU;
 
-MCU decoupe(ImageYCbCr *image, int bloc_x, int bloc_y, echantillonage mode);
+MCU decoupe(Lecture *lecture,int bloc_x, int bloc_y,echantillonage mode);
 
 #endif

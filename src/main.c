@@ -22,7 +22,7 @@ int pred_Y = 0;
 int pred_Cb = 0;
 int pred_Cr = 0;
 
-int p6 = 0;// pour voire si l'image est de format p5 ou p6
+
 
 bool fr = false; // c'est pour faire free si on a utiliser le fonction nom_fichier_de_sortie_default (malloc)
 
@@ -260,9 +260,10 @@ int main(int argc, char **argv)
         return EXIT_FAILURE;
     }
 
-    ImageYCbCr res = transformation(opt.fichier_entrant, &p6);
+    Lecture res;
+    lecture_header(&res,opt.fichier_entrant);
 
-    if (!p6)
+    if (!res.p6)
     {
         mode = mode_simple();
     }
@@ -291,7 +292,7 @@ int main(int argc, char **argv)
         htables_symbols[1][0]
     );
 
-    if (p6)
+    if (res.p6)
     {
         table_de_huffman(
             huff_DC_CbCr,
@@ -309,9 +310,9 @@ int main(int argc, char **argv)
     ecrire_SOI(out);
     ecrire_APP0(out);
     ecrire_DQT(out);
-    ecrire_SOFO(out, res.height, res.width, p6, mode);
-    ecrire_DHT(out, p6);
-    ecrire_SOS(out, p6);
+    ecrire_SOFO(out, res.height, res.width, res.p6, mode);
+    ecrire_DHT(out, res.p6);
+    ecrire_SOS(out, res.p6);
 
     bs flux;
     init_bitstream(out, &flux);
@@ -345,7 +346,7 @@ int main(int argc, char **argv)
                 encode_AC(zz.Y[b], huff_AC_Y, &flux);
             }
 
-            if (p6)
+            if (res.p6)
             {
                 for (int b = 0; b < mode.h2 * mode.v2; b++)
                 {
@@ -367,8 +368,7 @@ int main(int argc, char **argv)
     flush_bitstream(&flux);
     ecrire_EOI(out);
 
-    fclose(out);
-    free(res.pixels);
+    fclose(res.file);
 
     if (fr)
     {

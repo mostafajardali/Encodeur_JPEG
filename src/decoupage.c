@@ -8,7 +8,7 @@
 
 
 
-MCU decoupe(ImageYCbCr *image, int bloc_x, int bloc_y, echantillonage mode)
+MCU decoupe(Lecture *lecture,int bloc_x, int bloc_y,echantillonage mode)
 {
     MCU res={0};
     int nb_blocs_Y_x=mode.h1;
@@ -36,13 +36,15 @@ MCU decoupe(ImageYCbCr *image, int bloc_x, int bloc_y, echantillonage mode)
                     int x = base_x + bx * 8 + j;
                     int y = base_y + by * 8 + i;
 
-                    if (x >= image->width)
-                        x = image->width - 1;
+                    if (x >= lecture->width)
+                        x = lecture->width - 1;
 
-                    if (y >= image->height)
-                        y = image->height - 1;
+                    if (y >= lecture->height)
+                        y = lecture->height - 1;
 
-                    res.Y[b][i][j] = image->pixels[y * image->width + x].Y;
+                    YCbCr p=transformation(lecture,x,y);
+                   
+                    res.Y[b][i][j] = p.Y;
                 }
             }
         }
@@ -81,13 +83,14 @@ MCU decoupe(ImageYCbCr *image, int bloc_x, int bloc_y, echantillonage mode)
                         int cpt_x = x + pas_x;
                         int cpt_y = y + pas_y;
 
-                        if (cpt_x >= image->width)
-                            cpt_x = image->width - 1;
+                        if (cpt_x >= lecture->width)
+                            cpt_x = lecture->width - 1;
 
-                        if (cpt_y >= image->height)
-                            cpt_y = image->height - 1;
+                        if (cpt_y >= lecture->height)
+                            cpt_y = lecture->height - 1;
 
-                        somme += image->pixels[cpt_y * image->width + cpt_x].Cb;
+                        YCbCr p = transformation(lecture, cpt_x, cpt_y);
+                        somme +=p.Cb;
                         compteur++;
                     }
                 }
@@ -125,13 +128,14 @@ MCU decoupe(ImageYCbCr *image, int bloc_x, int bloc_y, echantillonage mode)
                         int cpt_x = x + pas_x;
                         int cpt_y = y + pas_y;
 
-                        if (cpt_x >= image->width)
-                            cpt_x = image->width - 1;
+                        if (cpt_x >= lecture->width)
+                            cpt_x = lecture->width - 1;
 
-                        if (cpt_y >= image->height)
-                            cpt_y = image->height - 1;
-
-                        somme += image->pixels[cpt_y * image->width + cpt_x].Cr;
+                        if (cpt_y >= lecture->height)
+                            cpt_y = lecture->height - 1;
+                            
+                        YCbCr p = transformation(lecture, cpt_x, cpt_y);
+                        somme += p.Cr;
                         compteur++;
                     }
                 }

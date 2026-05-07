@@ -19,13 +19,20 @@ typedef struct
     double Cr;
 }YCbCr;
 
-typedef struct {
-    int width;
-    int height;
-    YCbCr *pixels;
-} ImageYCbCr;
 
-ImageYCbCr transformation(char* image, int *p6);
+typedef struct 
+{
+    int p6;
+    int height;
+    int width;
+    FILE* file;
+    long indice_debut;
+    
+}Lecture;
+
+void lecture_header(Lecture *lecture,char* image);
+
+YCbCr transformation(Lecture *lecture,int x, int y);
 
 
 #endif 

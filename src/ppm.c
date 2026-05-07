@@ -5,71 +5,96 @@
     #include <stdlib.h>
     #include <stdbool.h>
 
-    ImageYCbCr transformation(char *image, int *p6)
-    {
-        FILE *file = fopen(image, "rb");
+
+
+void lecture_header(Lecture *lecture,char* image){
+        FILE *file_image = fopen(image, "rb");
 
     
         char p[3];
-        ImageYCbCr img;
         int maxval;
     
-        if (!file || fscanf(file, "%2s %d %d %d", p, &img.width, &img.height, &maxval) != 4)
+        if (!file_image)
         {
-            fprintf(stderr, "Erreur\n");
-            fclose(file);
-            exit(EXIT_FAILURE);
-        }
-
-        bool est_p6 = strcmp(p, "P6") == 0;
-        bool est_p5 = strcmp(p, "P5") == 0;
-
-        if (!est_p5 && !est_p6)
-        {
-            perror("fihcier invalide !!");
+            
+            fprintf(stderr, "Erreur ouverture de fichier\n");
+            fclose(file_image);
             exit(EXIT_FAILURE);
         }
         
-        fgetc(file);
 
-        YCbCr *res = malloc(sizeof(YCbCr) * img.height * img.width);
-
-        if (est_p6)
+        if (fscanf(file_image, "%2s %d %d %d", p, &(lecture->width),&(lecture->height), &maxval) != 4)
         {
-            *p6=1;
-            for (int i = 0; i < img.height * img.width; i++)
-            {
+            fprintf(stderr, "Erreur\n");
+            fclose(file_image);
+            exit(EXIT_FAILURE);
+        }
 
+        lecture->p6 = strcmp(p, "P6") == 0;
+        
+
+        if (strcmp(p, "P6") == 0)
+        {
+            lecture->p6=1;
+        }else if (strcmp(p, "P5")==0)
+        {
+            lecture->p6=0;
+        }else{
+             perror("fihcier invalide !!");
+            exit(EXIT_FAILURE);
+        }
+        
+        fgetc(file_image);
+        lecture->file=file_image;
+        lecture->indice_debut=ftell(file_image);
+
+
+
+}
+
+YCbCr transformation(Lecture *lecture,int x, int y){
+    int nbr_bytes;
+    YCbCr res;
+    if (lecture->p6)
+    {
+        nbr_bytes=3;
+    }else{
+        nbr_bytes=1;
+    }
+    long offset = lecture->indice_debut + ((long)y*lecture->width +x)*nbr_bytes;
+
+    fseek(lecture->file,offset,SEEK_SET);//deplacement de curseur 
+
+    
+        if (lecture->p6)
+        {
                 RGB pixel;
 
-                if (fread(&pixel, sizeof(RGB), 1, file) != 1) {
+                if (fread(&pixel, sizeof(RGB), 1, lecture->file) != 1) {
                     fprintf(stderr, "Erreur \n");
                     exit(EXIT_FAILURE);
                 }
 
-                res[i].Y = 0.299 * pixel.R + 0.587 * pixel.G + 0.114 * pixel.B;
-                res[i].Cb = -0.1687 * pixel.R - 0.3313 * pixel.G + 0.5 * pixel.B + 128;
-                res[i].Cr = 0.5 * pixel.R - 0.4187 * pixel.G - 0.0813 * pixel.B + 128;
+                res.Y = 0.299 * pixel.R + 0.587 * pixel.G + 0.114 * pixel.B;
+                res.Cb = -0.1687 * pixel.R - 0.3313 * pixel.G + 0.5 * pixel.B + 128;
+                res.Cr = 0.5 * pixel.R - 0.4187 * pixel.G - 0.0813 * pixel.B + 128;
             }
-        }
-        else {
-            *p6 = 0;
-            for (int i = 0; i < img.height * img.width; i++)
-            {
-
+            else{
                 uint8_t pixel;
-                if ( fread(&pixel, 1, 1, file) != 1) {
+                if ( fread(&pixel, 1, 1, lecture->file) != 1) {
                     fprintf(stderr, "Erreur \n");
                     exit(EXIT_FAILURE);
                 }
-                res[i].Cb = 128;
-                res[i].Cr = 128;
+                res.Cb = 128;
+                res.Cr = 128;
 
-                res[i].Y = pixel;
+                res.Y = pixel;
             }
-        }
 
-        fclose(file);
-        img.pixels = res;
-        return img;
-    }
+        return res;
+    
+}
+
+
+
+      
