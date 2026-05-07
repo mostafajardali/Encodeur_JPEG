@@ -18,12 +18,15 @@ static void transformation(Lecture *lecture,
     int base_x = bloc_x * largeur_mcu;
     int base_y = bloc_y * hauteur_mcu;
 
-    int nbr_bytes;
+    int nbr_bytes = lecture->p6 ? 3 : 1;
 
-    if (lecture->p6)
-        nbr_bytes = 3;
-    else
-        nbr_bytes = 1;
+    /*
+        Buffer pour lire une ligne de MCU.
+        Max possible : largeur_mcu = 8 * 4 = 32 pixels.
+        En P6 : 32 * 3 = 96 octets.
+        On prend large.
+    */
+    uint8_t ligne[32 * 3];
 
     for (int i = 0; i < hauteur_mcu; i++)
     {
@@ -37,6 +40,14 @@ static void transformation(Lecture *lecture,
         if (x_debut >= lecture->width)
             x_debut = lecture->width - 1;
 
+        int nb_pixels_a_lire = largeur_mcu;
+
+        if (x_debut + nb_pixels_a_lire > lecture->width)
+            nb_pixels_a_lire = lecture->width - x_debut;
+
+        if (nb_pixels_a_lire <= 0)
+            nb_pixels_a_lire = 1;
+
         long offset = lecture->indice_debut
                     + ((long)y * lecture->width + x_debut) * nbr_bytes;
 
@@ -46,38 +57,31 @@ static void transformation(Lecture *lecture,
             exit(EXIT_FAILURE);
         }
 
+        size_t nb_octets = (size_t)nb_pixels_a_lire * nbr_bytes;
+
+        if (fread(ligne, 1, nb_octets, lecture->file) != nb_octets)
+        {
+            fprintf(stderr, "Erreur lecture ligne MCU\n");
+            exit(EXIT_FAILURE);
+        }
+
         for (int j = 0; j < largeur_mcu; j++)
         {
-            int x = base_x + j;
+            int source_j = j;
+
+            /*
+                Si on dépasse à droite, on duplique le dernier pixel lu.
+            */
+            if (source_j >= nb_pixels_a_lire)
+                source_j = nb_pixels_a_lire - 1;
+
             int index = i * largeur_mcu + j;
-
-            if (x >= lecture->width)
-            {
-                int x_last = lecture->width - 1;
-
-                long offset_last = lecture->indice_debut
-                                 + ((long)y * lecture->width + x_last) * nbr_bytes;
-
-                if (fseek(lecture->file, offset_last, SEEK_SET) != 0)
-                {
-                    fprintf(stderr, "Erreur fseek bord droit\n");
-                    exit(EXIT_FAILURE);
-                }
-            }
 
             if (lecture->p6)
             {
-                uint8_t rgb[3];
-
-                if (fread(rgb, 1, 3, lecture->file) != 3)
-                {
-                    fprintf(stderr, "Erreur lecture pixel P6\n");
-                    exit(EXIT_FAILURE);
-                }
-
-                uint8_t R = rgb[0];
-                uint8_t G = rgb[1];
-                uint8_t B = rgb[2];
+                uint8_t R = ligne[3 * source_j + 0];
+                uint8_t G = ligne[3 * source_j + 1];
+                uint8_t B = ligne[3 * source_j + 2];
 
                 zone[index].Y  = 0.299  * R + 0.587  * G + 0.114  * B;
                 zone[index].Cb = -0.1687 * R - 0.3313 * G + 0.5    * B + 128;
@@ -85,13 +89,7 @@ static void transformation(Lecture *lecture,
             }
             else
             {
-                uint8_t pixel;
-
-                if (fread(&pixel, 1, 1, lecture->file) != 1)
-                {
-                    fprintf(stderr, "Erreur lecture pixel P5\n");
-                    exit(EXIT_FAILURE);
-                }
+                uint8_t pixel = ligne[source_j];
 
                 zone[index].Y = pixel;
                 zone[index].Cb = 128;
@@ -100,7 +98,6 @@ static void transformation(Lecture *lecture,
         }
     }
 }
-
 MCU decoupe(Lecture *lecture, int bloc_x, int bloc_y, echantillonage mode)
 {
     MCU res = {0};
