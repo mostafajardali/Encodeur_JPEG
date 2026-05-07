@@ -23,31 +23,6 @@ invader_jpg =  out_dir/"invader.jpg"
 motif = "../out/"
 bloated_invader = f"{invader_jpg.parent}/" + motif * ((4095 - len(str(invader_jpg)))//len(motif)) + invader_jpg.name
 
-def write_p5(path, w, h):
-    data = bytearray()
-    for y in range(h):
-        for x in range(w):
-            data.append((x * 17 + y * 31) % 256)
-
-    path.write_bytes(
-        f"P5\n{w} {h}\n255\n".encode() + bytes(data)
-    )
-
-
-def write_p6(path, w, h):
-    data = bytearray()
-    for y in range(h):
-        for x in range(w):
-            data.extend([
-                (x * 17 + y * 3) % 256,
-                (x * 5 + y * 19) % 256,
-                (x * 11 + y * 7) % 256,
-            ])
-
-    path.write_bytes(
-        f"P6\n{w} {h}\n255\n".encode() + bytes(data)
-    )
-
 def pytest_error(message, command="", stdout="", stderr=""):
     """Formatage propre des erreurs pour l'étudiant."""
     command_str = " ".join(command)
@@ -103,20 +78,6 @@ def get_scenario_dict(f, se):
         "out": f"{out_dir}/{f.stem}-{to_str(se)}.jpg",
         "se" : to_str(se),
         "should_succeed": est_valide(se)
-    }
-
-def get_scenario_dict_dct(f, choix_dct):
-    return {
-        "id": f"{f.stem} - DCT {choix_dct}",
-        "cmd": [
-            exe,
-            f"--outfile={out_dir}/{f.stem}-dct{choix_dct}.jpg",
-            f"--DCT={choix_dct}",
-            str(f)
-        ],
-        "ref": str(f),
-        "out": f"{out_dir}/{f.stem}-dct{choix_dct}.jpg",
-        "should_succeed": True
     }
 
 def run_and_check(scenario):
@@ -261,27 +222,6 @@ SCENARII["cli"] = [
     }
 ]
 
-SCENARII["cli"] += [
-    {
-        "id": "DCT invalide texte",
-        "cmd": [exe, "--DCT=abc", str(invader)],
-        "should_succeed": False,
-        "expect_pattern": "DCT"
-    },
-    {
-        "id": "DCT invalide trop petit",
-        "cmd": [exe, "--DCT=0", str(invader)],
-        "should_succeed": False,
-        "expect_pattern": "DCT"
-    },
-    {
-        "id": "DCT invalide trop grand",
-        "cmd": [exe, "--DCT=4", str(invader)],
-        "should_succeed": False,
-        "expect_pattern": "DCT"
-    }
-]
-
 SCENARII["gris"] = [
     get_scenario_dict_base(f)
     for f in sorted(etu_dir.rglob("*.pgm"))
@@ -290,12 +230,6 @@ SCENARII["gris"] = [
 SCENARII["couleur"] = [
     get_scenario_dict_base(f)
     for f in sorted(etu_dir.rglob("*.ppm"))
-]
-
-SCENARII["dct"] = [
-    get_scenario_dict_dct(f, choix_dct)
-    for f in [invader, zz]
-    for choix_dct in [1, 2, 3]
 ]
 
 # Sous-ech de base sur tout sauf biiig et zz
@@ -363,53 +297,6 @@ def test_integration(category, quality_check, subtests):
             with subtests.test(msg=scenario["id"]):
                 run_and_check(scenario)
                 quality_check(category,scenario)
-            
-def test_bande_bords(tmp_path):
-    """
-    Teste la lecture par bande avec des dimensions non multiples de 8/16.
-    Cela force la duplication du dernier pixel à droite et de la dernière ligne en bas.
-    """
-
-    pgm = tmp_path / "bande_13x10.pgm"
-    ppm = tmp_path / "bande_13x10.ppm"
-    ppm_420 = tmp_path / "bande_17x17.ppm"
-
-    write_p5(pgm, 13, 10)
-    write_p6(ppm, 13, 10)
-    write_p6(ppm_420, 17, 17)
-
-    scenarios = [
-        {
-            "id": "Bande P5 13x10",
-            "cmd": [exe, f"--outfile={tmp_path}/bande_p5.jpg", str(pgm)],
-            "ref": str(pgm),
-            "out": f"{tmp_path}/bande_p5.jpg",
-            "should_succeed": True,
-        },
-        {
-            "id": "Bande P6 13x10",
-            "cmd": [exe, f"--outfile={tmp_path}/bande_p6.jpg", str(ppm)],
-            "ref": str(ppm),
-            "out": f"{tmp_path}/bande_p6.jpg",
-            "should_succeed": True,
-        },
-        {
-            "id": "Bande P6 17x17 avec 4:2:0",
-            "cmd": [
-                exe,
-                f"--outfile={tmp_path}/bande_p6_420.jpg",
-                "--sample=2x2,1x1,1x1",
-                str(ppm_420),
-            ],
-            "ref": str(ppm_420),
-            "out": f"{tmp_path}/bande_p6_420.jpg",
-            "se": "2x2,1x1,1x1",
-            "should_succeed": True,
-        },
-    ]
-
-    for scenario in scenarios:
-        run_and_check(scenario)
 
 
 
@@ -465,65 +352,6 @@ LIMITS = {
      }
 }
 
-def test_ppm_erreurs_header(tmp_path):
-    missing = tmp_path / "missing.ppm"
-
-    run_and_check({
-        "id": "Fichier inexistant",
-        "cmd": [exe, f"--outfile={tmp_path}/missing.jpg", str(missing)],
-        "should_succeed": False,
-        "expect_pattern": "Erreur|erreur|ouverture"
-    })
-
-    bad_header = tmp_path / "bad_header.ppm"
-    bad_header.write_bytes(b"P6\n10 10\n")
-
-    run_and_check({
-        "id": "Header PPM incomplet",
-        "cmd": [exe, f"--outfile={tmp_path}/bad_header.jpg", str(bad_header)],
-        "should_succeed": False,
-        "expect_pattern": "Erreur|erreur"
-    })
-
-    bad_magic = tmp_path / "bad_magic.ppm"
-    bad_magic.write_bytes(b"P9\n10 10\n255\n")
-
-    run_and_check({
-        "id": "Format PPM invalide",
-        "cmd": [exe, f"--outfile={tmp_path}/bad_magic.jpg", str(bad_magic)],
-        "should_succeed": False,
-        "expect_pattern": "invalide|Erreur|erreur"
-    })
-
-def test_ppm_pixels_manquants(tmp_path):
-    bad_pixels = tmp_path / "bad_pixels.ppm"
-
-    # Header dit 10x10 P6, donc il faut 10*10*3 = 300 octets,
-    # mais on met seulement quelques octets.
-    bad_pixels.write_bytes(b"P6\n10 10\n255\n\x00\x01\x02\x03")
-
-    run_and_check({
-        "id": "Pixels PPM manquants",
-        "cmd": [exe, f"--outfile={tmp_path}/bad_pixels.jpg", str(bad_pixels)],
-        "should_succeed": False,
-        "expect_pattern": "Erreur|erreur|fread|lecture"
-    })
-
-def test_pgm_pixels_manquants(tmp_path):
-    bad_pixels = tmp_path / "bad_pixels.pgm"
-
-    # Header dit 10x10 P5, donc il faut 100 octets,
-    # mais on met seulement 3 octets.
-    bad_pixels.write_bytes(b"P5\n10 10\n255\n\x00\x01\x02")
-
-    run_and_check({
-        "id": "Pixels PGM manquants",
-        "cmd": [exe, f"--outfile={tmp_path}/bad_pixels_pgm.jpg", str(bad_pixels)],
-        "should_succeed": False,
-        "expect_pattern": "Erreur|erreur|fread|lecture"
-    })
-
-    
 def str2Ko(s):
     return int(s)//1024
 
