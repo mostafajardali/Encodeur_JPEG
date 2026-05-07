@@ -3,6 +3,8 @@
 
 #include <stdint.h>
 #include "ppm.h"
+#include <stdio.h>
+
 
 typedef struct
 {
