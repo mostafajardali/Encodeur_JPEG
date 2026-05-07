@@ -33,6 +33,7 @@ typedef struct
 
 void lecture_header(Lecture *lecture,char* image);
 
+YCbCr transformation(Lecture *lecture,int x, int y);
 
 
 #endif 
