@@ -23,6 +23,8 @@ invader_jpg =  out_dir/"invader.jpg"
 motif = "../out/"
 bloated_invader = f"{invader_jpg.parent}/" + motif * ((4095 - len(str(invader_jpg)))//len(motif)) + invader_jpg.name
 
+
+
 def pytest_error(message, command="", stdout="", stderr=""):
     """Formatage propre des erreurs pour l'étudiant."""
     command_str = " ".join(command)
@@ -78,6 +80,20 @@ def get_scenario_dict(f, se):
         "out": f"{out_dir}/{f.stem}-{to_str(se)}.jpg",
         "se" : to_str(se),
         "should_succeed": est_valide(se)
+    }
+
+def get_scenario_dict_dct(f, choix_dct):
+    return {
+        "id": f"{f.stem} - DCT {choix_dct}",
+        "cmd": [
+            exe,
+            f"--outfile={out_dir}/{f.stem}-dct{choix_dct}.jpg",
+            f"--DCT={choix_dct}",
+            str(f)
+        ],
+        "ref": str(f),
+        "out": f"{out_dir}/{f.stem}-dct{choix_dct}.jpg",
+        "should_succeed": True
     }
 
 def run_and_check(scenario):
@@ -222,6 +238,27 @@ SCENARII["cli"] = [
     }
 ]
 
+SCENARII["cli"] += [
+    {
+        "id": "DCT invalide texte",
+        "cmd": [exe, "--DCT=abc", str(invader)],
+        "should_succeed": False,
+        "expect_pattern": "DCT"
+    },
+    {
+        "id": "DCT invalide trop petit",
+        "cmd": [exe, "--DCT=0", str(invader)],
+        "should_succeed": False,
+        "expect_pattern": "DCT"
+    },
+    {
+        "id": "DCT invalide trop grand",
+        "cmd": [exe, "--DCT=4", str(invader)],
+        "should_succeed": False,
+        "expect_pattern": "DCT"
+    }
+]
+
 SCENARII["gris"] = [
     get_scenario_dict_base(f)
     for f in sorted(etu_dir.rglob("*.pgm"))
@@ -230,6 +267,12 @@ SCENARII["gris"] = [
 SCENARII["couleur"] = [
     get_scenario_dict_base(f)
     for f in sorted(etu_dir.rglob("*.ppm"))
+]
+
+SCENARII["dct"] = [
+    get_scenario_dict_dct(f, choix_dct)
+    for f in [invader, zz]
+    for choix_dct in [1, 2, 3]
 ]
 
 # Sous-ech de base sur tout sauf biiig et zz
