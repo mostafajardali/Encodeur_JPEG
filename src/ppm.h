@@ -31,9 +31,16 @@ typedef struct
     
 }Lecture;
 
+typedef struct
+{
+    int width;
+    int height;
+    YCbCr *pixels;
+} Bande;
+
 void lecture_header(Lecture *lecture,char* image);
 
-YCbCr transformation(Lecture *lecture,int x, int y);
+Bande transformation(Lecture *lecture, int y_depart, int hauteur_bande);
 
 
 #endif 

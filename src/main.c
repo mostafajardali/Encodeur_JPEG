@@ -319,9 +319,11 @@ int main(int argc, char **argv)
 
     for (int y = 0; y < nb_mcu_y; y++)
     {
+        Bande bande = transformation(&res, y * mcu_height, mcu_height);
+
         for (int x = 0; x < nb_mcu_x; x++)
         {
-            MCU bloc = decoupe(&res, x, y, mode);
+           MCU bloc = decoupe(&bande, x, mode);
 
             MCU *dct = NULL;
             if (choix==1)
@@ -363,11 +365,13 @@ int main(int argc, char **argv)
 
             free(dct);
         }
+        free(bande.pixels);
     }
 
     flush_bitstream(&flux);
     ecrire_EOI(out);
 
+    fclose(out);
     fclose(res.file);
 
     if (fr)

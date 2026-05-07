@@ -25,6 +25,6 @@ typedef struct
     double Cr[4][8][8];
 } MCU;
 
-MCU decoupe(Lecture *lecture,int bloc_x, int bloc_y,echantillonage mode);
+MCU decoupe(Bande *bande,int bloc_x,echantillonage mode);
 
 #endif

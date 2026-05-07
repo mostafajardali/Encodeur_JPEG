@@ -8,7 +8,7 @@
 
 
 
-MCU decoupe(Lecture *lecture,int bloc_x, int bloc_y,echantillonage mode)
+MCU decoupe(Bande *bande,int bloc_x,echantillonage mode)
 {
     MCU res={0};
     int nb_blocs_Y_x=mode.h1;
@@ -19,7 +19,7 @@ MCU decoupe(Lecture *lecture,int bloc_x, int bloc_y,echantillonage mode)
     int nb_blocs_Cr_y=mode.v3;
 
     int base_x = bloc_x * 8 * mode.h1;
-    int base_y = bloc_y * 8 * mode.v1;
+   
 
 
     // decoupage de Y
@@ -34,15 +34,15 @@ MCU decoupe(Lecture *lecture,int bloc_x, int bloc_y,echantillonage mode)
                 for (int j = 0; j < 8; j++)
                 {
                     int x = base_x + bx * 8 + j;
-                    int y = base_y + by * 8 + i;
+                    int y = by * 8 + i;
 
-                    if (x >= lecture->width)
-                        x = lecture->width - 1;
+                    if (x >= bande->width)
+                        x = bande->width - 1;
 
-                    if (y >= lecture->height)
-                        y = lecture->height - 1;
+                    if (y >= bande->height)
+                        y = bande->height - 1;
 
-                    YCbCr p=transformation(lecture,x,y);
+                    YCbCr p = bande->pixels[y * bande->width + x];
                    
                     res.Y[b][i][j] = p.Y;
                 }
@@ -71,7 +71,8 @@ MCU decoupe(Lecture *lecture,int bloc_x, int bloc_y,echantillonage mode)
                 for (int j = 0; j < 8; j++)
                 {
                     int x = base_x + (bx * 8 + j) * rapport_Cb_x;
-                    int y = base_y + (by * 8 + i) * rapport_Cb_y;
+                    int y = (by * 8 + i) * rapport_Cb_y;
+
 
                 double somme = 0.0;
                 int compteur = 0;
@@ -83,13 +84,13 @@ MCU decoupe(Lecture *lecture,int bloc_x, int bloc_y,echantillonage mode)
                         int cpt_x = x + pas_x;
                         int cpt_y = y + pas_y;
 
-                        if (cpt_x >= lecture->width)
-                            cpt_x = lecture->width - 1;
+                        if (cpt_x >= bande->width)
+                            cpt_x = bande->width - 1;
 
-                        if (cpt_y >= lecture->height)
-                            cpt_y = lecture->height - 1;
+                        if (cpt_y >= bande->height)
+                            cpt_y = bande->height - 1;
 
-                        YCbCr p = transformation(lecture, cpt_x, cpt_y);
+                        YCbCr p = bande->pixels[cpt_y * bande->width + cpt_x];
                         somme +=p.Cb;
                         compteur++;
                     }
@@ -116,7 +117,7 @@ MCU decoupe(Lecture *lecture,int bloc_x, int bloc_y,echantillonage mode)
                 for (int j = 0; j < 8; j++)
                 {
                     int x = base_x + (bx * 8 + j) * rapport_Cr_x;
-                    int y = base_y + (by * 8 + i) * rapport_Cr_y;
+                      int y= (by * 8 + i) * rapport_Cr_y;
 
                     double somme = 0.0;
                     int compteur = 0;
@@ -128,13 +129,13 @@ MCU decoupe(Lecture *lecture,int bloc_x, int bloc_y,echantillonage mode)
                         int cpt_x = x + pas_x;
                         int cpt_y = y + pas_y;
 
-                        if (cpt_x >= lecture->width)
-                            cpt_x = lecture->width - 1;
+                        if (cpt_x >= bande->width)
+                            cpt_x = bande->width - 1;
 
-                        if (cpt_y >= lecture->height)
-                            cpt_y = lecture->height - 1;
+                        if (cpt_y >= bande->height)
+                            cpt_y = bande->height - 1;
                             
-                        YCbCr p = transformation(lecture, cpt_x, cpt_y);
+                         YCbCr p = bande->pixels[cpt_y * bande->width + cpt_x];
                         somme += p.Cr;
                         compteur++;
                     }
