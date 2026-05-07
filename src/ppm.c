@@ -18,7 +18,6 @@ void lecture_header(Lecture *lecture,char* image){
         {
             
             fprintf(stderr, "Erreur ouverture de fichier\n");
-            fclose(file_image);
             exit(EXIT_FAILURE);
         }
         
@@ -41,6 +40,7 @@ void lecture_header(Lecture *lecture,char* image){
             lecture->p6=0;
         }else{
              perror("fihcier invalide !!");
+             fclose(file_image);
             exit(EXIT_FAILURE);
         }
         
