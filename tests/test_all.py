@@ -96,6 +96,34 @@ def get_scenario_dict_dct(f, choix_dct):
         "should_succeed": True
     }
 
+def get_scenario_dict_progressive(f, se=None):
+    suffix = "progressive" if se is None else f"progressive-{to_str(se)}"
+
+    cmd = [
+        exe,
+        f"--outfile={out_dir}/{f.stem}-{suffix}.jpg",
+        "--progressive",
+    ]
+
+    if se is not None:
+        cmd.append(f"--sample={to_str(se)}")
+
+    cmd.append(str(f))
+
+    scenario = {
+        "id": f"{f.stem} - progressive" if se is None else f"{f.stem} - progressive - {to_str(se)}",
+        "cmd": cmd,
+        "ref": str(f),
+        "out": f"{out_dir}/{f.stem}-{suffix}.jpg",
+        "should_succeed": True,
+        "progressive": True,
+    }
+
+    if se is not None:
+        scenario["se"] = to_str(se)
+
+    return scenario
+
 def run_and_check(scenario):
     command = scenario["cmd"]
     # On logue la commande au niveau INFO (pytest --log-cli-level=INFO)
@@ -150,6 +178,44 @@ def run_and_check(scenario):
             se = scenario.get("se","1x1,1x1,1x1")
         if re.search(r"jpeg:sampling-factor:\s*([\d,x]+)", res.stdout).group(1) != se:
             pytest_error(f"{filename} ne produit pas le sous-échantillonnage {se} !", command, out, err)
+
+        if scenario.get("progressive", False):
+            if not re.search(r"Interlace:\s*JPEG", res.stdout, re.IGNORECASE):
+                pytest_error(
+                    f"{filename} n'est pas détecté comme JPEG progressif !",
+                    command,
+                    out,
+                    err
+                )
+
+            data = Path(filename).read_bytes()
+
+            if b"\xff\xc2" not in data:
+                pytest_error(
+                    f"{filename} ne contient pas le marqueur SOF2 FF C2 !",
+                    command,
+                    out,
+                    err
+                )
+
+            if b"\xff\xc0" in data:
+                pytest_error(
+                    f"{filename} contient SOF0 FF C0 alors qu'il devrait être progressif SOF2 FF C2 !",
+                    command,
+                    out,
+                    err
+                )
+
+            nb_sos = data.count(b"\xff\xda")
+            expected_sos = 4 if Path(scenario["ref"]).suffix == ".ppm" else 2
+
+            if nb_sos != expected_sos:
+                pytest_error(
+                    f"{filename} contient {nb_sos} SOS au lieu de {expected_sos} pour le mode progressif !",
+                    command,
+                    out,
+                    err
+                )
 
 
 def compare_SSIM(ppm_path, res_path, convert_path, se):
@@ -275,6 +341,12 @@ SCENARII["dct"] = [
     for choix_dct in [1, 2, 3]
 ]
 
+SCENARII["progressive"] = [
+    get_scenario_dict_progressive(invader),
+    get_scenario_dict_progressive(zz),
+    get_scenario_dict_progressive(zz, (2, 2, 1, 1, 1, 1)),
+]
+
 # Sous-ech de base sur tout sauf biiig et zz
 SCENARII["se-base"] = [
     get_scenario_dict(f,se)
@@ -300,7 +372,7 @@ def quality_check(request, add_metric):
     et/ou une image obtenue avec convert"""
     # Fixture factory pour garder l'accès aux autres fixtures
     def _check(category,scenario):
-        if category not in ["gris","couleur","se-base","se-full"]: return
+        if category not in ["gris","couleur","se-base","se-full","progressive"]: return
         ppm = scenario.get("ref")
         jpg = scenario.get("out")
         se = scenario.get("se")
