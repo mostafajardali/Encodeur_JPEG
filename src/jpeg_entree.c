@@ -7,6 +7,7 @@
 #include "../include/htables.h"
 #include <stdint.h>
 #include "decoupage.h"
+#include <stdbool.h>
 
 void ecrire_SOI(FILE *fichier){
     fputc(0xFF,fichier);
@@ -86,11 +87,16 @@ void ecrire_word(FILE *fichier, uint16_t value)
     fputc(value & 0xFF, fichier);
 }
 
-void ecrire_SOFO(FILE *fichier, int height, int width, int p,echantillonage mode)
+void ecrire_SOFO(FILE *fichier, int height, int width, int p,echantillonage mode,bool progressive)
 {
     fputc(0xFF, fichier);
-    fputc(0xC0, fichier);
-
+    if (progressive)
+    {
+        fputc(0xC2, fichier);
+    }else{
+        fputc(0xC0, fichier);
+    }
+    
     if (p == 0) {
         
         ecrire_word(fichier, 11);
@@ -139,6 +145,8 @@ void ecrire_SOFO(FILE *fichier, int height, int width, int p,echantillonage mode
 }
 
 
+
+
 void ecrire_DHT_table(FILE *fichier,uint8_t type,uint8_t color, uint8_t index){
     fputc(0xFF, fichier);
     fputc(0xC4, fichier);
@@ -181,7 +189,7 @@ void ecrire_DHT(FILE *fichier, int p)
 }
 
 
-void ecrire_SOS(FILE *fichier, int p)
+void ecrire_SOS(FILE *fichier, int p,int Ss, int Se, int Ah, int Al,int cmp,bool progressive)
 {
     fputc(0xFF, fichier);
     fputc(0xDA, fichier);
@@ -197,7 +205,38 @@ void ecrire_SOS(FILE *fichier, int p)
         fputc(0x01, fichier);
         fputc(0x00, fichier);
 
-    } else {
+    }else if (progressive && Ss > 0 && cmp != 0)
+    {
+        fputc(0x00, fichier);
+        fputc(0x08, fichier);   // longueur = 8
+
+        fputc(0x01, fichier);   // Ns = 1
+
+        if (cmp == 1)
+        {
+            // Y
+            fputc(0x01, fichier);
+            fputc(0x00, fichier);   // table DC 0, table AC 0
+        }
+        else if (cmp == 2)
+        {
+            // Cb
+            fputc(0x02, fichier);
+            fputc(0x11, fichier);   // table DC 1, table AC 1
+        }
+        else if (cmp == 3)
+        {
+            // Cr
+            fputc(0x03, fichier);
+            fputc(0x11, fichier);   // table DC 1, table AC 1
+        }
+        else
+        {
+            fprintf(stderr, "Erreur : composante progressive invalide\n");
+            exit(EXIT_FAILURE);
+        }
+    } 
+    else {
         // P6 : 3 composantes
         fputc(0x00, fichier);
         fputc(0x0C, fichier);
@@ -217,10 +256,20 @@ void ecrire_SOS(FILE *fichier, int p)
         fputc(0x11, fichier);
     }
 
-    // baseline sequential
-    fputc(0x00, fichier); // Ss
-    fputc(0x3F, fichier); // Se = 63
-    fputc(0x00, fichier); // Ah/Al
+    if (!progressive)
+    {
+        // baseline sequential
+        fputc(0x00, fichier); // Ss
+        fputc(0x3F, fichier); // Se = 63
+        fputc(0x00, fichier); // Ah/Al
+    }else{
+        fputc(Ss, fichier); // Ss
+        fputc(Se, fichier); // Se = 63
+        fputc((Ah << 4) | Al, fichier);
+
+    }
+    
+    
 }
 
 void ecrire_EOI(FILE *fichier){

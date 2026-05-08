@@ -32,7 +32,8 @@ typedef struct
 {
     char *fichier_entrant;
     char *fichier_resultat;
-} fichier_entree_sortie;
+    bool progressive;
+} Options;
 
 
 
@@ -76,6 +77,7 @@ static void afficher_aide_stdout(char *prog)
     printf(" --outfile=chemin de fichier de sortie         Choisit le fichier JPEG de sortie\n");
     printf("  --sample=HxV,HxV,HxV \n"    );
     printf("  --DCT=1|2|3        1:dct_optimal 2:dct_moyenne 3:dct_naive \n"    );
+    printf("  --progressive       mode progressive \n"    );
 }
 
 static void afficher_aide_stderr(char *prog)
@@ -86,6 +88,7 @@ static void afficher_aide_stderr(char *prog)
     fprintf(stderr, "  --outfile=chemin de fichier de sortie         Choisit le fichier JPEG de sortie\n");
     fprintf(stderr, "  --sample=HxV,HxV,HxV \n");
     fprintf(stderr,"  --DCT=1|2|3        1:dct_optimal 2:dct_moyenne 3:dct_naive \n" );
+    fprintf(stderr,"  --progressive       mode progressive \n"    );
 }
 
 static char *nom_fichier_de_sortie_default(const char *fichier_entree)
@@ -159,10 +162,11 @@ static echantillonage lire_sample(int argc, char **argv)
     return mode;
 }
 
-static fichier_entree_sortie lire_attribut(int argc, char **argv,uint8_t *choix_dct){
-    fichier_entree_sortie attributs;
+static Options lire_attribut(int argc, char **argv,uint8_t *choix_dct){
+    Options attributs;
     attributs.fichier_entrant  = NULL;
     attributs.fichier_resultat = NULL;
+    attributs.progressive=false;
     char *s =NULL;
     for (int i = 1; i < argc; i++)
     {
@@ -188,6 +192,10 @@ static fichier_entree_sortie lire_attribut(int argc, char **argv,uint8_t *choix_
             continue;
         }else if(strncmp(argv[i], "--DCT=", 6) == 0){
             s=argv[i] + 6;
+        }else if(strcmp(argv[i], "--progressive") == 0){
+
+            attributs.progressive=true;
+
         }
         else
         {
@@ -233,6 +241,89 @@ static fichier_entree_sortie lire_attribut(int argc, char **argv,uint8_t *choix_
 
 }
 
+void zizi(HuffCode huff_DC_Y[256],HuffCode huff_AC_Y[256],HuffCode huff_DC_CbCr[256],
+    int Ss,int cmp,int Se,bs *flux,HuffCode huff_AC_CbCr[256], int nb_mcu_x, int nb_mcu_y,int mcu_height,echantillonage mode,uint8_t choix,Lecture *res,bool scan_sequentiel){
+        
+    for (int y = 0; y < nb_mcu_y; y++)
+    {
+        Bande bande = transformation(res, y * mcu_height, mcu_height);
+
+        for (int x = 0; x < nb_mcu_x; x++)
+        {
+           MCU bloc = decoupe(&bande, x, mode);
+
+            MCU *dct = NULL;
+            if (choix==1)
+            {
+                dct=DCT_optimale(&bloc, mode);
+            }else if (choix==2)
+            {
+                dct=DCT_intermediare(&bloc, mode);
+            }else if (choix==3)
+            {
+                dct=DCT_naive(&bloc, mode);
+            }
+            
+
+
+            format_zigzag zz = zig_zag(dct, mode);
+            zz = quantification(zz, mode);
+
+            for (int b = 0; b < mode.h1 * mode.v1; b++)
+            {
+                if  (scan_sequentiel  || (Se==0 && Ss==0))
+                {
+                    encode_DC((int)zz.Y[b][0], &pred_Y, huff_DC_Y,flux);
+                }
+                 
+                if ( scan_sequentiel || ( Ss>0 && cmp==1))
+                {
+                    encode_AC(zz.Y[b], huff_AC_Y, flux);
+                }
+                
+            }
+
+            if (res->p6)
+            {
+                for (int b = 0; b < mode.h2 * mode.v2; b++)
+                {
+                    if ( scan_sequentiel  || (Se==0 && Ss==0))
+                {
+                   
+                    encode_DC((int)zz.Cb[b][0], &pred_Cb, huff_DC_CbCr, flux);
+                }
+                 
+                if (scan_sequentiel ||(cmp==2&& Ss>0))
+                {
+                    encode_AC(zz.Cb[b], huff_AC_CbCr, flux);
+                }
+                
+                
+                   
+                }
+
+                for (int b = 0; b < mode.h3 * mode.v3; b++)
+                {
+                    if ( scan_sequentiel  || (Se==0 && Ss==0))
+                {
+                    encode_DC((int)zz.Cr[b][0], &pred_Cr, huff_DC_CbCr, flux);
+                }
+                if (scan_sequentiel ||(cmp==3&& Ss>0))
+                {
+                     encode_AC(zz.Cr[b], huff_AC_CbCr, flux);
+                }
+                
+                   
+                }
+            }
+
+            free(dct);
+        }
+        free(bande.pixels);
+    }
+
+}
+
 
 int main(int argc, char **argv)
 {
@@ -242,9 +333,10 @@ int main(int argc, char **argv)
         return EXIT_FAILURE;
     }
     uint8_t choix;
-    fichier_entree_sortie opt = lire_attribut(argc, argv, &choix);
+    Options opt = lire_attribut(argc, argv, &choix);
     echantillonage mode =  lire_sample(argc, argv);
    
+    bool scan_sequentiel= (opt.progressive?false:true);
 
     FILE *out = fopen(opt.fichier_resultat, "wb");
 
@@ -311,65 +403,77 @@ int main(int argc, char **argv)
     ecrire_APP0(out);
     ecrire_COM(out,"Encodeur jpeg");
     ecrire_DQT(out);
-    ecrire_SOFO(out, res.height, res.width, res.p6, mode);
+    ecrire_SOFO(out, res.height, res.width, res.p6, mode,opt.progressive);
     ecrire_DHT(out, res.p6);
-    ecrire_SOS(out, res.p6);
+
+    if (!opt.progressive)
+    {
+        
+    ecrire_SOS(out, res.p6, 0, 63, 0, 0, 0, opt.progressive);
 
     bs flux;
     init_bitstream(out, &flux);
 
-    for (int y = 0; y < nb_mcu_y; y++)
-    {
-        Bande bande = transformation(&res, y * mcu_height, mcu_height);
+    zizi(huff_DC_Y,huff_AC_Y,huff_DC_CbCr,0,0,63,&flux,huff_AC_CbCr,nb_mcu_x,nb_mcu_y,mcu_height,mode,choix,&res,scan_sequentiel);
 
-        for (int x = 0; x < nb_mcu_x; x++)
-        {
-           MCU bloc = decoupe(&bande, x, mode);
+    flush_bitstream(&flux);
+    } 
+    else {
+         bs flux;
 
-            MCU *dct = NULL;
-            if (choix==1)
-            {
-                dct=DCT_optimale(&bloc, mode);
-            }else if (choix==2)
-            {
-                dct=DCT_intermediare(&bloc, mode);
-            }else if (choix==3)
-            {
-                dct=DCT_naive(&bloc, mode);
-            }
+        // Scan DC : Y + Cb + Cr
+        ecrire_SOS(out, res.p6, 0, 0, 0, 0, 0, true);
+        init_bitstream(out, &flux);
+
+        pred_Y = 0;
+        pred_Cb = 0;
+        pred_Cr = 0;
+
+        zizi(huff_DC_Y,huff_AC_Y,huff_DC_CbCr,0,0,0,&flux,huff_AC_CbCr,nb_mcu_x,nb_mcu_y,mcu_height,mode,choix,&res,scan_sequentiel);
+
+        flush_bitstream(&flux);
+
+        // Scan AC
+     
+        
+        
+            // PPM : AC Y
+            ecrire_SOS(out, res.p6, 1, 63, 0, 0, 1, opt.progressive);
+            init_bitstream(out, &flux);
             
 
 
-            format_zigzag zz = zig_zag(dct, mode);
-            zz = quantification(zz, mode);
-
-            for (int b = 0; b < mode.h1 * mode.v1; b++)
-            {
-                encode_DC((int)zz.Y[b][0], &pred_Y, huff_DC_Y, &flux);
-                encode_AC(zz.Y[b], huff_AC_Y, &flux);
-            }
-
-            if (res.p6)
-            {
-                for (int b = 0; b < mode.h2 * mode.v2; b++)
-                {
-                    encode_DC((int)zz.Cb[b][0], &pred_Cb, huff_DC_CbCr, &flux);
-                    encode_AC(zz.Cb[b], huff_AC_CbCr, &flux);
-                }
-
-                for (int b = 0; b < mode.h3 * mode.v3; b++)
-                {
-                    encode_DC((int)zz.Cr[b][0], &pred_Cr, huff_DC_CbCr, &flux);
-                    encode_AC(zz.Cr[b], huff_AC_CbCr, &flux);
-                }
-            }
-
-            free(dct);
-        }
-        free(bande.pixels);
-    }
-
+             zizi(huff_DC_Y,huff_AC_Y,huff_DC_CbCr,1,1,63,&flux,huff_AC_CbCr,nb_mcu_x,nb_mcu_y,mcu_height,mode,choix,&res,scan_sequentiel);
+     
     flush_bitstream(&flux);
+        if (res.p6)
+        {
+
+            // PPM : AC Cb
+            ecrire_SOS(out, res.p6, 1, 63, 0, 0, 2, opt.progressive);
+            init_bitstream(out, &flux);
+           
+
+          zizi(huff_DC_Y,huff_AC_Y,huff_DC_CbCr,1,2,63,&flux,huff_AC_CbCr,nb_mcu_x,nb_mcu_y,mcu_height,mode,choix,&res,scan_sequentiel);
+
+            flush_bitstream(&flux);
+
+            // PPM : AC Cr
+            ecrire_SOS(out, res.p6, 1, 63, 0, 0, 3, opt.progressive);
+            init_bitstream(out, &flux);
+
+            
+
+            zizi(huff_DC_Y,huff_AC_Y,huff_DC_CbCr,1,3,63,&flux,huff_AC_CbCr,nb_mcu_x,nb_mcu_y,mcu_height,mode,choix,&res,scan_sequentiel);
+
+            flush_bitstream(&flux);
+        }
+        
+           
+    
+}
+    
+ 
     ecrire_EOI(out);
 
     fclose(out);
