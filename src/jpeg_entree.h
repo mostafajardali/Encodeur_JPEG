@@ -9,6 +9,8 @@ void ecrire_SOI(FILE *fichier);
 
 void ecrire_APP0(FILE *fichier);
 
+void ecrire_COM(FILE *fichier,char* commentaire);
+
 void ecrire_DQT(FILE *fichier );
 
 void ecrire_SOFO(FILE *fichier, int height, int width, int p,echantillonage mode);

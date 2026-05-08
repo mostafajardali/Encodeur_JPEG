@@ -40,6 +40,23 @@ void ecrire_APP0(FILE *fichier){
 
 }
 
+void ecrire_COM(FILE *fichier,char* commentaire){
+
+    uint16_t taille_commentaire = strlen(commentaire);
+
+    uint16_t longueur = taille_commentaire + 2;
+
+  
+    fputc(0xFF, fichier);
+    fputc(0xFE, fichier);
+
+    
+    fputc((longueur>> 8) & 0xFF, fichier);
+    fputc(longueur & 0xFF, fichier);
+    fwrite(commentaire, 1, taille_commentaire, fichier);
+
+}
+
 void ecrire_DQT(FILE *fichier ){
     fputc(0xFF,fichier);
     fputc(0xDB,fichier);

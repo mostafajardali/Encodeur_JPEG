@@ -309,6 +309,7 @@ int main(int argc, char **argv)
 
     ecrire_SOI(out);
     ecrire_APP0(out);
+    ecrire_COM(out,"Encodeur jpeg");
     ecrire_DQT(out);
     ecrire_SOFO(out, res.height, res.width, res.p6, mode);
     ecrire_DHT(out, res.p6);
