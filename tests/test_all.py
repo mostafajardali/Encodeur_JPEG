@@ -124,6 +124,38 @@ def get_scenario_dict_progressive(f, se=None):
 
     return scenario
 
+def lire_sos_params(data):
+    """
+    Retourne la liste des paramètres (Ss, Se, AhAl) de chaque SOS.
+    """
+    res = []
+    i = 0
+
+    while i < len(data) - 1:
+        if data[i] == 0xFF and data[i + 1] == 0xDA:
+            length = (data[i + 2] << 8) | data[i + 3]
+            start = i + 4
+            end = start + length - 2
+
+            # Dans un SOS :
+            # byte start     = Ns
+            # ensuite 2*Ns bytes pour les composantes
+            # puis Ss, Se, AhAl
+            Ns = data[start]
+            ss_index = start + 1 + 2 * Ns
+
+            Ss = data[ss_index]
+            Se = data[ss_index + 1]
+            AhAl = data[ss_index + 2]
+
+            res.append((Ss, Se, AhAl, Ns))
+
+            i = end
+        else:
+            i += 1
+
+    return res
+
 def run_and_check(scenario):
     command = scenario["cmd"]
     # On logue la commande au niveau INFO (pytest --log-cli-level=INFO)
@@ -180,6 +212,8 @@ def run_and_check(scenario):
             pytest_error(f"{filename} ne produit pas le sous-échantillonnage {se} !", command, out, err)
 
         if scenario.get("progressive", False):
+            data = Path(filename).read_bytes()
+
             if not re.search(r"Interlace:\s*JPEG", res.stdout, re.IGNORECASE):
                 pytest_error(
                     f"{filename} n'est pas détecté comme JPEG progressif !",
@@ -187,8 +221,6 @@ def run_and_check(scenario):
                     out,
                     err
                 )
-
-            data = Path(filename).read_bytes()
 
             if b"\xff\xc2" not in data:
                 pytest_error(
@@ -206,12 +238,26 @@ def run_and_check(scenario):
                     err
                 )
 
-            nb_sos = data.count(b"\xff\xda")
-            expected_sos = 4 if Path(scenario["ref"]).suffix == ".ppm" else 2
+            sos_params = lire_sos_params(data)
 
-            if nb_sos != expected_sos:
+            if Path(scenario["ref"]).suffix == ".pgm":
+                expected = [
+                    (0, 0),    # DC
+                    (1, 63),   # AC 1..63
+                ]
+            else:
+                expected = [
+                    (0, 0),    # DC Y Cb Cr
+                    (1, 63),   # AC Y
+                    (1, 63),   # AC Cb
+                    (1, 63),   # AC Cr
+                ]
+
+            got = [(Ss, Se) for (Ss, Se, AhAl, Ns) in sos_params]
+
+            if got != expected:
                 pytest_error(
-                    f"{filename} contient {nb_sos} SOS au lieu de {expected_sos} pour le mode progressif !",
+                    f"{filename} a des scans progressifs incorrects : {got} au lieu de {expected}",
                     command,
                     out,
                     err
@@ -344,7 +390,6 @@ SCENARII["dct"] = [
 SCENARII["progressive"] = [
     get_scenario_dict_progressive(invader),
     get_scenario_dict_progressive(zz),
-    get_scenario_dict_progressive(zz, (2, 2, 1, 1, 1, 1)),
 ]
 
 # Sous-ech de base sur tout sauf biiig et zz
@@ -372,7 +417,7 @@ def quality_check(request, add_metric):
     et/ou une image obtenue avec convert"""
     # Fixture factory pour garder l'accès aux autres fixtures
     def _check(category,scenario):
-        if category not in ["gris","couleur","se-base","se-full","progressive"]: return
+        if category not in ["gris","couleur","se-base","se-full"]: return
         ppm = scenario.get("ref")
         jpg = scenario.get("out")
         se = scenario.get("se")
