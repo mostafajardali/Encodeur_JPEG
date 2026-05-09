@@ -366,12 +366,16 @@ int main(int argc, char **argv)
     int nb_mcu_x = (res.width + mcu_width - 1) / mcu_width;
     int nb_mcu_y = (res.height + mcu_height - 1) / mcu_height;
 
-    HuffCode huff_DC_Y[256] = {0};
-    HuffCode huff_AC_Y[256] = {0};
+    HuffCode *huff_DC_Y = calloc(256, sizeof(HuffCode));
+    HuffCode *huff_AC_Y = calloc(256, sizeof(HuffCode));
+    HuffCode *huff_DC_CbCr = calloc(256, sizeof(HuffCode));
+    HuffCode *huff_AC_CbCr = calloc(256, sizeof(HuffCode));
 
-    HuffCode huff_DC_CbCr[256] = {0};
-    HuffCode huff_AC_CbCr[256] = {0};
-
+    if (!huff_DC_Y || !huff_AC_Y || !huff_DC_CbCr || !huff_AC_CbCr)
+    {
+        fprintf(stderr, "Erreur malloc Huffman\n");
+        exit(EXIT_FAILURE);
+    }
     table_de_huffman(
         huff_DC_Y,
         htables_nb_symb_per_lengths[0][0],
@@ -483,6 +487,10 @@ int main(int argc, char **argv)
     {
        free(opt.fichier_resultat);
     }
+    free(huff_AC_CbCr);
+    free(huff_AC_Y);
+    free(huff_DC_CbCr);
+    free(huff_DC_Y);
 
     return EXIT_SUCCESS;
 }
