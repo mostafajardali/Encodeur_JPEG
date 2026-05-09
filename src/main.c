@@ -250,8 +250,11 @@ void zizi(HuffCode huff_DC_Y[256],HuffCode huff_AC_Y[256],HuffCode huff_DC_CbCr[
 
         for (int x = 0; x < nb_mcu_x; x++)
         {
-           MCU bloc = decoupe(&bande, x, mode);
 
+           MCU *bloc = malloc(sizeof(MCU));
+            if (!bloc) exit(EXIT_FAILURE);
+
+            decoupe(&bande, x, mode,bloc);
             MCU *dct = NULL;
             if (choix==1)
             {
@@ -318,8 +321,10 @@ void zizi(HuffCode huff_DC_Y[256],HuffCode huff_AC_Y[256],HuffCode huff_DC_CbCr[
             }
 
             free(dct);
+            free(bloc);
         }
         free(bande.pixels);
+        
     }
 
 }

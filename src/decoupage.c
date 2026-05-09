@@ -8,9 +8,9 @@
 
 
 
-MCU decoupe(Bande *bande,int bloc_x,echantillonage mode)
+void decoupe(Bande *bande,int bloc_x,echantillonage mode, MCU *res)
 {
-    MCU res={0};
+    memset(res, 0, sizeof(MCU));
     int nb_blocs_Y_x=mode.h1;
     int nb_blocs_Y_y=mode.v1;
     int nb_blocs_Cb_x=mode.h2;
@@ -44,7 +44,7 @@ MCU decoupe(Bande *bande,int bloc_x,echantillonage mode)
 
                     YCbCr p = bande->pixels[y * bande->width + x];
                    
-                    res.Y[b][i][j] = p.Y;
+                    res->Y[b][i][j] = p.Y;
                 }
             }
         }
@@ -96,7 +96,7 @@ MCU decoupe(Bande *bande,int bloc_x,echantillonage mode)
                     }
                 }
 
-                res.Cb[b][i][j] = somme / compteur;
+                res->Cb[b][i][j] = somme / compteur;
 
                     
                 }
@@ -141,7 +141,7 @@ MCU decoupe(Bande *bande,int bloc_x,echantillonage mode)
                     }
                 }
 
-                res.Cr[b][i][j] = somme / compteur;
+                res->Cr[b][i][j] = somme / compteur;
 
                     
                 }
@@ -149,7 +149,4 @@ MCU decoupe(Bande *bande,int bloc_x,echantillonage mode)
         }
     }
 
-    
-
-    return res;
 }
