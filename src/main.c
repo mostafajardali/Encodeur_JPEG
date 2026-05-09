@@ -258,13 +258,13 @@ void zizi(HuffCode huff_DC_Y[256],HuffCode huff_AC_Y[256],HuffCode huff_DC_CbCr[
             MCU *dct = NULL;
             if (choix==1)
             {
-                dct=DCT_optimale(&bloc, mode);
+                dct=DCT_optimale(bloc, mode);
             }else if (choix==2)
             {
-                dct=DCT_intermediare(&bloc, mode);
+                dct=DCT_intermediare(bloc, mode);
             }else if (choix==3)
             {
-                dct=DCT_naive(&bloc, mode);
+                dct=DCT_naive(bloc, mode);
             }
             
 
