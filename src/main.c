@@ -16,17 +16,13 @@
 #include "jpeg_entree.h"
 #include "AC.h"
 #include <stdbool.h>
-
+#include <time.h>
 
 int pred_Y = 0;
 int pred_Cb = 0;
 int pred_Cr = 0;
 
-
-
 bool fr = false; // c'est pour faire free si on a utiliser le fonction nom_fichier_de_sortie_default (malloc)
-
-
 
 typedef struct
 {
@@ -34,8 +30,6 @@ typedef struct
     char *fichier_resultat;
     bool progressive;
 } Options;
-
-
 
 static echantillonage mode_simple()
 {
@@ -53,18 +47,23 @@ static echantillonage mode_simple()
 
 int test_de_validation(echantillonage mode)
 {
-    if (mode.h1 < 1 || mode.h1 > 4 || mode.v1 < 1 || mode.v1 > 4 || mode.h2 < 1 || mode.h2 > 4 || mode.v2 < 1 || mode.v2 > 4 || mode.h3 < 1 || mode.h3 > 4 || mode.v3 < 1 || mode.v3 > 4) return 0;
+    if (mode.h1 < 1 || mode.h1 > 4 || mode.v1 < 1 || mode.v1 > 4 || mode.h2 < 1 || mode.h2 > 4 || mode.v2 < 1 || mode.v2 > 4 || mode.h3 < 1 || mode.h3 > 4 || mode.v3 < 1 || mode.v3 > 4)
+        return 0;
 
-    if (mode.h1 * mode.v1 > 8)  return 0;
+    if (mode.h1 * mode.v1 > 8)
+        return 0;
 
-    if (mode.h2 * mode.v2 > 4) return 0;
+    if (mode.h2 * mode.v2 > 4)
+        return 0;
 
-    if (mode.h3 * mode.v3 > 4) return 0;
+    if (mode.h3 * mode.v3 > 4)
+        return 0;
 
-    if (mode.h1 * mode.v1 + mode.h2 * mode.v2 + mode.h3 * mode.v3 > 10)  return 0;
-    
+    if (mode.h1 * mode.v1 + mode.h2 * mode.v2 + mode.h3 * mode.v3 > 10)
+        return 0;
 
-    if (mode.h1 % mode.h2 != 0 ||mode.h1 % mode.h3 != 0 || mode.v1 % mode.v2 != 0 || mode.v1 % mode.v3 != 0) return 0;
+    if (mode.h1 % mode.h2 != 0 || mode.h1 % mode.h3 != 0 || mode.v1 % mode.v2 != 0 || mode.v1 % mode.v3 != 0)
+        return 0;
 
     return 1;
 }
@@ -75,9 +74,9 @@ static void afficher_aide_stdout(char *prog)
     printf("Options:\n");
     printf("  --help                      Affiche methode d'utilisation\n");
     printf(" --outfile=chemin de fichier de sortie         Choisit le fichier JPEG de sortie\n");
-    printf("  --sample=HxV,HxV,HxV \n"    );
-    printf("  --DCT=1|2|3        1:dct_optimal 2:dct_moyenne 3:dct_naive \n"    );
-    printf("  --progressive       mode progressive \n"    );
+    printf("  --sample=HxV,HxV,HxV \n");
+    printf("  --DCT=1|2|3        1:dct_optimal 2:dct_moyenne 3:dct_naive \n");
+    printf("  --progressive       mode progressive \n");
 }
 
 static void afficher_aide_stderr(char *prog)
@@ -87,8 +86,8 @@ static void afficher_aide_stderr(char *prog)
     fprintf(stderr, "  --help                     Affiche methode d'utilisation\n");
     fprintf(stderr, "  --outfile=chemin de fichier de sortie         Choisit le fichier JPEG de sortie\n");
     fprintf(stderr, "  --sample=HxV,HxV,HxV \n");
-    fprintf(stderr,"  --DCT=1|2|3        1:dct_optimal 2:dct_moyenne 3:dct_naive \n" );
-    fprintf(stderr,"  --progressive       mode progressive \n"    );
+    fprintf(stderr, "  --DCT=1|2|3        1:dct_optimal 2:dct_moyenne 3:dct_naive \n");
+    fprintf(stderr, "  --progressive       mode progressive \n");
 }
 
 // creer le fichier de sortie s'il n'est pas chosis en options
@@ -117,43 +116,39 @@ static char *nom_fichier_de_sortie_default(const char *fichier_entree)
 
     char *point = strrchr(out, '.');
 
-    
     strcpy(point, ".jpg");
-    
-    
+
     return out;
 }
 
-//gerer l'option sample
+// gerer l'option sample
 static echantillonage lire_sample(int argc, char **argv)
 {
-    echantillonage mode=mode_simple(); //commencer par le mode simple ou tous vaut 1
-   
-     char *s =NULL;
+    echantillonage mode = mode_simple(); // commencer par le mode simple ou tous vaut 1
 
-        for (int i = 1; i < argc; i++)
+    char *s = NULL;
+
+    for (int i = 1; i < argc; i++)
     {
         if (strncmp(argv[i], "--sample=", 9) == 0)
         {
-            s = argv[i] + 9; //sauter --sample=
-           
+            s = argv[i] + 9; // sauter --sample=
         }
     }
 
-     if (s == NULL)
+    if (s == NULL)
     {
         return mode;
     }
 
-        if (sscanf(s, "%dx%d,%dx%d,%dx%d", // recuperation des parametre de sample
-                   &mode.h1, &mode.v1,
-                   &mode.h2, &mode.v2,
-                   &mode.h3, &mode.v3) != 6)//verification que c bien 6 entree 
-        {
-            fprintf(stderr, "Erreur : format --sample invalide : %s\n", s);
-            exit(EXIT_FAILURE);
-        }
-    
+    if (sscanf(s, "%dx%d,%dx%d,%dx%d", // recuperation des parametre de sample
+               &mode.h1, &mode.v1,
+               &mode.h2, &mode.v2,
+               &mode.h3, &mode.v3) != 6) // verification que c bien 6 entree
+    {
+        fprintf(stderr, "Erreur : format --sample invalide : %s\n", s);
+        exit(EXIT_FAILURE);
+    }
 
     if (!test_de_validation(mode))
     {
@@ -164,13 +159,14 @@ static echantillonage lire_sample(int argc, char **argv)
     return mode;
 }
 
-//gerer tous les options
-static Options lire_attribut(int argc, char **argv,uint8_t *choix_dct){
+// gerer tous les options
+static Options lire_attribut(int argc, char **argv, uint8_t *choix_dct)
+{
     Options attributs;
-    attributs.fichier_entrant  = NULL;
+    attributs.fichier_entrant = NULL;
     attributs.fichier_resultat = NULL;
-    attributs.progressive=false;
-    char *s =NULL;
+    attributs.progressive = false;
+    char *s = NULL;
     for (int i = 1; i < argc; i++)
     {
         if (strcmp(argv[i], "--help") == 0)
@@ -181,8 +177,7 @@ static Options lire_attribut(int argc, char **argv,uint8_t *choix_dct){
         else if (strncmp(argv[i], "--outfile=", 10) == 0)
         {
             attributs.fichier_resultat = argv[i] + 10;
-            fr=false;
-           
+            fr = false;
 
             if (attributs.fichier_resultat[0] == '\0')
             {
@@ -193,12 +188,15 @@ static Options lire_attribut(int argc, char **argv,uint8_t *choix_dct){
         else if (strncmp(argv[i], "--sample=", 9) == 0)
         {
             continue;
-        }else if(strncmp(argv[i], "--DCT=", 6) == 0){
-            s=argv[i] + 6;
-        }else if(strcmp(argv[i], "--progressive") == 0){
+        }
+        else if (strncmp(argv[i], "--DCT=", 6) == 0)
+        {
+            s = argv[i] + 6;
+        }
+        else if (strcmp(argv[i], "--progressive") == 0)
+        {
 
-            attributs.progressive=true;
-
+            attributs.progressive = true;
         }
         else
         {
@@ -213,41 +211,41 @@ static Options lire_attribut(int argc, char **argv,uint8_t *choix_dct){
     }
 
     int tmp;
-    if (s==NULL)
+    if (s == NULL)
     {
-        *choix_dct=1;
-    }else{
-         if (sscanf(s, "%d", &tmp ) != 1)
-                  
+        *choix_dct = 1;
+    }
+    else
+    {
+        if (sscanf(s, "%d", &tmp) != 1)
+
         {
             fprintf(stderr, "Erreur : format --DCT invalide : %s\n", s);
             exit(EXIT_FAILURE);
         }
-        if (tmp<1 || tmp>3)
+        if (tmp < 1 || tmp > 3)
         {
             fprintf(stderr, "Erreur : DCT inacceptable : %s\n", s);
-            
+
             exit(EXIT_FAILURE);
         }
-        
+
         *choix_dct = (uint8_t)tmp;
     }
-    
 
     if (attributs.fichier_resultat == NULL)
     {
-       attributs.fichier_resultat = nom_fichier_de_sortie_default(attributs.fichier_entrant);
-        fr=true;
-        
+        attributs.fichier_resultat = nom_fichier_de_sortie_default(attributs.fichier_entrant);
+        fr = true;
     }
     return attributs;
-
 }
 
 // fonction principale qui parcourt les MCU et encode les coefficients JPEG
-void boucle_principal(HuffCode huff_DC_Y[256],HuffCode huff_AC_Y[256],HuffCode huff_DC_CbCr[256],
-    int Ss,int cmp,int Se,bs *flux,HuffCode huff_AC_CbCr[256], int nb_mcu_x, int nb_mcu_y,int mcu_height,echantillonage mode,uint8_t choix,Lecture *res,bool scan_sequentiel){
-        
+void boucle_principal(HuffCode huff_DC_Y[256], HuffCode huff_AC_Y[256], HuffCode huff_DC_CbCr[256],
+                      int Ss, int cmp, int Se, bs *flux, HuffCode huff_AC_CbCr[256], int nb_mcu_x, int nb_mcu_y, int mcu_height, echantillonage mode, uint8_t choix, Lecture *res, bool scan_sequentiel)
+{
+
     for (int y = 0; y < nb_mcu_y; y++)
     {
         Bande bande = transformation(res, y * mcu_height, mcu_height);
@@ -255,72 +253,67 @@ void boucle_principal(HuffCode huff_DC_Y[256],HuffCode huff_AC_Y[256],HuffCode h
         for (int x = 0; x < nb_mcu_x; x++)
         {
 
-           MCU *bloc = malloc(sizeof(MCU));
-            if (!bloc) exit(EXIT_FAILURE);
+            MCU *bloc = malloc(sizeof(MCU));
+            if (!bloc)
+                exit(EXIT_FAILURE);
 
-            decoupe(&bande, x, mode,bloc);
+            decoupe(&bande, x, mode, bloc);
             MCU *dct = NULL;
-            if (choix==1)
+            if (choix == 1)
             {
-                dct=DCT_optimale(bloc, mode);
-            }else if (choix==2)
-            {
-                dct=DCT_intermediare(bloc, mode);
-            }else if (choix==3)
-            {
-                dct=DCT_naive(bloc, mode);
+                dct = DCT_optimale(bloc, mode);
             }
-            
-
+            else if (choix == 2)
+            {
+                dct = DCT_intermediare(bloc, mode);
+            }
+            else if (choix == 3)
+            {
+                dct = DCT_naive(bloc, mode);
+            }
 
             format_zigzag zz = zig_zag(dct, mode);
             zz = quantification(zz, mode);
 
             for (int b = 0; b < mode.h1 * mode.v1; b++)
             {
-                if  (scan_sequentiel  || (Se==0 && Ss==0))
+                if (scan_sequentiel || (Se == 0 && Ss == 0))
                 {
-                    encode_DC((int)zz.Y[b][0], &pred_Y, huff_DC_Y,flux);
+                    encode_DC((int)zz.Y[b][0], &pred_Y, huff_DC_Y, flux);
                 }
-                 
-                if ( scan_sequentiel || ( Ss>0 && cmp==1))
+
+                if (scan_sequentiel || (Ss > 0 && cmp == 1))
                 {
                     encode_AC(zz.Y[b], huff_AC_Y, flux);
                 }
-                
             }
 
             if (res->p6)
             {
                 for (int b = 0; b < mode.h2 * mode.v2; b++)
                 {
-                    if ( scan_sequentiel  || (Se==0 && Ss==0))
-                {
-                   
-                    encode_DC((int)zz.Cb[b][0], &pred_Cb, huff_DC_CbCr, flux);
-                }
-                 
-                if (scan_sequentiel ||(cmp==2&& Ss>0))
-                {
-                    encode_AC(zz.Cb[b], huff_AC_CbCr, flux);
-                }
-                
-                
-                   
+                    if (scan_sequentiel || (Se == 0 && Ss == 0))
+                    {
+
+                        encode_DC((int)zz.Cb[b][0], &pred_Cb, huff_DC_CbCr, flux);
+                    }
+
+                    if (scan_sequentiel || (cmp == 2 && Ss > 0))
+                    {
+                        encode_AC(zz.Cb[b], huff_AC_CbCr, flux);
+                    }
                 }
 
                 for (int b = 0; b < mode.h3 * mode.v3; b++)
                 {
-                    if ( scan_sequentiel  || (Se==0 && Ss==0))
-                {
-                    encode_DC((int)zz.Cr[b][0], &pred_Cr, huff_DC_CbCr, flux);
-                }
-                if (scan_sequentiel ||(cmp==3&& Ss>0))
-                {
-                     encode_AC(zz.Cr[b], huff_AC_CbCr, flux);
-                }
-                
-                   
+                    if (scan_sequentiel || (Se == 0 && Ss == 0))
+                    {
+                        encode_DC((int)zz.Cr[b][0], &pred_Cr, huff_DC_CbCr, flux);
+                    }
+                    if (scan_sequentiel || (cmp == 3 && Ss > 0))
+                    {
+                        encode_AC(zz.Cr[b], huff_AC_CbCr, flux);
+                    }
                 }
             }
 
@@ -328,14 +321,12 @@ void boucle_principal(HuffCode huff_DC_Y[256],HuffCode huff_AC_Y[256],HuffCode h
             free(bloc);
         }
         free(bande.pixels);
-        
     }
-
 }
-
 
 int main(int argc, char **argv)
 {
+    clock_t debut = clock();
     if (argc < 2)
     {
         afficher_aide_stderr(argv[0]);
@@ -343,9 +334,9 @@ int main(int argc, char **argv)
     }
     uint8_t choix;
     Options opt = lire_attribut(argc, argv, &choix);
-    echantillonage mode =  lire_sample(argc, argv);
-   
-    bool scan_sequentiel= (opt.progressive?false:true);
+    echantillonage mode = lire_sample(argc, argv);
+
+    bool scan_sequentiel = (opt.progressive ? false : true);
 
     FILE *out = fopen(opt.fichier_resultat, "wb");
 
@@ -357,12 +348,12 @@ int main(int argc, char **argv)
         {
             free(opt.fichier_resultat);
         }
-        
+
         return EXIT_FAILURE;
     }
 
     Lecture res;
-    lecture_header(&res,opt.fichier_entrant);
+    lecture_header(&res, opt.fichier_entrant);
 
     if (!res.p6)
     {
@@ -388,51 +379,48 @@ int main(int argc, char **argv)
     table_de_huffman(
         huff_DC_Y,
         htables_nb_symb_per_lengths[0][0],
-        htables_symbols[0][0]
-    );
+        htables_symbols[0][0]);
 
     table_de_huffman(
         huff_AC_Y,
         htables_nb_symb_per_lengths[1][0],
-        htables_symbols[1][0]
-    );
+        htables_symbols[1][0]);
 
     if (res.p6)
     {
         table_de_huffman(
             huff_DC_CbCr,
             htables_nb_symb_per_lengths[0][1],
-            htables_symbols[0][1]
-        );
+            htables_symbols[0][1]);
 
         table_de_huffman(
             huff_AC_CbCr,
             htables_nb_symb_per_lengths[1][1],
-            htables_symbols[1][1]
-        );
+            htables_symbols[1][1]);
     }
 
     ecrire_SOI(out);
     ecrire_APP0(out);
-    ecrire_COM(out,"Encodeur jpeg");
+    ecrire_COM(out, "Encodeur jpeg");
     ecrire_DQT(out);
-    ecrire_SOFO(out, res.height, res.width, res.p6, mode,opt.progressive);
+    ecrire_SOFO(out, res.height, res.width, res.p6, mode, opt.progressive);
     ecrire_DHT(out, res.p6);
 
     if (!opt.progressive)
     {
-        
-    ecrire_SOS(out, res.p6, 0, 63, 0, 0, 0, opt.progressive);
 
-    bs flux;
-    init_bitstream(out, &flux);
+        ecrire_SOS(out, res.p6, 0, 63, 0, 0, 0, opt.progressive);
 
-    boucle_principal(huff_DC_Y,huff_AC_Y,huff_DC_CbCr,0,0,63,&flux,huff_AC_CbCr,nb_mcu_x,nb_mcu_y,mcu_height,mode,choix,&res,scan_sequentiel);
+        bs flux;
+        init_bitstream(out, &flux);
 
-    flush_bitstream(&flux);
-    } 
-    else {
-         bs flux;
+        boucle_principal(huff_DC_Y, huff_AC_Y, huff_DC_CbCr, 0, 0, 63, &flux, huff_AC_CbCr, nb_mcu_x, nb_mcu_y, mcu_height, mode, choix, &res, scan_sequentiel);
+
+        flush_bitstream(&flux);
+    }
+    else
+    {
+        bs flux;
 
         // Scan DC : Y + Cb + Cr
         ecrire_SOS(out, res.p6, 0, 0, 0, 0, 0, true);
@@ -442,32 +430,27 @@ int main(int argc, char **argv)
         pred_Cb = 0;
         pred_Cr = 0;
 
-        boucle_principal(huff_DC_Y,huff_AC_Y,huff_DC_CbCr,0,0,0,&flux,huff_AC_CbCr,nb_mcu_x,nb_mcu_y,mcu_height,mode,choix,&res,scan_sequentiel);
+        boucle_principal(huff_DC_Y, huff_AC_Y, huff_DC_CbCr, 0, 0, 0, &flux, huff_AC_CbCr, nb_mcu_x, nb_mcu_y, mcu_height, mode, choix, &res, scan_sequentiel);
 
         flush_bitstream(&flux);
 
         // Scan AC
-     
-        
-        
-            // PPM : AC Y
-            ecrire_SOS(out, res.p6, 1, 63, 0, 0, 1, opt.progressive);
-            init_bitstream(out, &flux);
-            
 
+        // PPM : AC Y
+        ecrire_SOS(out, res.p6, 1, 63, 0, 0, 1, opt.progressive);
+        init_bitstream(out, &flux);
 
-             boucle_principal(huff_DC_Y,huff_AC_Y,huff_DC_CbCr,1,1,63,&flux,huff_AC_CbCr,nb_mcu_x,nb_mcu_y,mcu_height,mode,choix,&res,scan_sequentiel);
-     
-    flush_bitstream(&flux);
+        boucle_principal(huff_DC_Y, huff_AC_Y, huff_DC_CbCr, 1, 1, 63, &flux, huff_AC_CbCr, nb_mcu_x, nb_mcu_y, mcu_height, mode, choix, &res, scan_sequentiel);
+
+        flush_bitstream(&flux);
         if (res.p6)
         {
 
             // PPM : AC Cb
             ecrire_SOS(out, res.p6, 1, 63, 0, 0, 2, opt.progressive);
             init_bitstream(out, &flux);
-           
 
-          boucle_principal(huff_DC_Y,huff_AC_Y,huff_DC_CbCr,1,2,63,&flux,huff_AC_CbCr,nb_mcu_x,nb_mcu_y,mcu_height,mode,choix,&res,scan_sequentiel);
+            boucle_principal(huff_DC_Y, huff_AC_Y, huff_DC_CbCr, 1, 2, 63, &flux, huff_AC_CbCr, nb_mcu_x, nb_mcu_y, mcu_height, mode, choix, &res, scan_sequentiel);
 
             flush_bitstream(&flux);
 
@@ -475,18 +458,12 @@ int main(int argc, char **argv)
             ecrire_SOS(out, res.p6, 1, 63, 0, 0, 3, opt.progressive);
             init_bitstream(out, &flux);
 
-            
-
-            boucle_principal(huff_DC_Y,huff_AC_Y,huff_DC_CbCr,1,3,63,&flux,huff_AC_CbCr,nb_mcu_x,nb_mcu_y,mcu_height,mode,choix,&res,scan_sequentiel);
+            boucle_principal(huff_DC_Y, huff_AC_Y, huff_DC_CbCr, 1, 3, 63, &flux, huff_AC_CbCr, nb_mcu_x, nb_mcu_y, mcu_height, mode, choix, &res, scan_sequentiel);
 
             flush_bitstream(&flux);
         }
-        
-           
-    
-}
-    
- 
+    }
+
     ecrire_EOI(out);
 
     fclose(out);
@@ -494,12 +471,16 @@ int main(int argc, char **argv)
 
     if (fr)
     {
-       free(opt.fichier_resultat);
+        free(opt.fichier_resultat);
     }
     free(huff_AC_CbCr);
     free(huff_AC_Y);
     free(huff_DC_CbCr);
     free(huff_DC_Y);
+
+    clock_t fin = clock();
+    double temps = (double)(fin - debut) / CLOCKS_PER_SEC;
+    printf("Temps d'exécution : %f secondes\n", temps);
 
     return EXIT_SUCCESS;
 }
