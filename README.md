@@ -81,7 +81,7 @@ C'est une métrique imparfaite qui ne capturé ni l'ILP du processeur ni les dé
 
 # Structures de Données 
 
-| Nom de la Structure | Attributs Principaux | Utilité |
+| Nom de la Structure | Attributs | Utilité |
 | :--- | :--- | :--- |
 | `format_zigzag` | `Y[8][64]`, `Cb[4][64]`, `Cr[4][64]` | Stocke les blocs après le parcours en zigzag.|
 | `RGB` | `uint8_t R, G, B` | Représentation classique d'un pixel en couleur.|
