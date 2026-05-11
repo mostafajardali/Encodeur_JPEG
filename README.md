@@ -78,3 +78,33 @@ C'est une métrique imparfaite qui ne capturé ni l'ILP du processeur ni les dé
 - Bien former ses messages de commits : [https://www.conventionalcommits.org/en/v1.0.0/](https://www.conventionalcommits.org/en/v1.0.0/) ;
 - Besoin de prendre l'air ? Le [Mont Rachais](https://fr.wikipedia.org/wiki/Mont_Rachais) est accessible à pieds depuis la salle E301 !
 - Un peu juste sur le projet à quelques heures de la deadline ? Le [Montrachet](https://www.vinatis.com/achat-vin-puligny-montrachet) peut faire passer l'envie à vos profs de vous mettre une tôle !
+
+## Répartition des tâches
+
+## Répartition des tâches
+
+La répartition suivante présente les principales tâches du projet, les membres responsables de chaque partie, ainsi qu’une estimation du temps consacré à chaque module.
+
+Au début du projet, nous avons choisi de développer une première version fonctionnelle de l’encodeur JPEG en mode séquentiel, sans gestion de l’échantillonnage. Cette version nous a permis de valider progressivement les principales étapes de l’encodage : lecture de l’image, conversion RGB vers YCbCr, découpage en blocs 8×8, DCT, quantification, zig-zag, codage Huffman, écriture du bitstream et génération du fichier JPEG final.
+
+Une fois cette première chaîne d’encodage fonctionnelle et testée, nous avons commencé à enrichir et améliorer notre implémentation. Nous avons ajouté plusieurs options en ligne de commande : l’option `--outfile` pour choisir le nom du fichier JPEG généré, l’option `--sample` pour choisir les facteurs d’échantillonnage des composantes Y, Cb et Cr, l’option `--DCT` pour sélectionner l’une des trois versions de la DCT, et l’option `--progressive` pour encoder l’image en mode JPEG progressif au lieu du mode séquentiel classique.
+
+Nous avons également travaillé sur l’optimisation de la DCT avec plusieurs versions : une première version simple, une deuxième version utilisant des tableaux de stockage pour éviter certains recalculs, puis une troisième version plus optimisée utilisant une méthode de type diviser pour régner. Enfin, nous avons ajouté la gestion de l’échantillonnage et du mode progressif afin de prendre en charge davantage de cas d’encodage.
+
+| Tâche / module | Responsable(s) | Description | Temps estimé | Statut |
+|---|---|---|---|---|
+| Lecture PPM/PGM | Tous | Lecture du fichier image, récupération du type P5/P6, largeur, hauteur et pixels | 4 h | Terminé |
+| Conversion RGB vers YCbCr | Tous | Conversion des images couleur PPM en composantes Y, Cb et Cr | 3 h | Terminé |
+| Découpage en blocs 8×8 / MCU | Tous | Découpage de l’image en blocs 8×8, gestion des bords par duplication | 6 h | Terminé |
+| DCT version 1 | Tous | Application de la transformée en cosinus discrète sur chaque bloc 8×8 | 6 h | Terminé |
+| Quantification | Tous | Division des coefficients DCT par les tables de quantification | 3 h | Terminé |
+| Zig-zag | Tous | Réorganisation des coefficients dans l’ordre zig-zag | 2 h | Terminé |
+| Codage Huffman DC/AC | Tous | Codage différentiel DC, RLE des AC, génération des symboles Huffman | 8 h | Terminé |
+| Bitstream | Tous | Écriture bit à bit dans le fichier JPEG et byte stuffing après 0xFF | 5 h | Terminé |
+| Écriture des marqueurs JPEG | Tous | Écriture des sections JPEG : SOI, APP0, DQT, SOF0, DHT, SOS, EOI | 6 h | Terminé |
+| DCT versions 2 et 3 | Tous | Optimisation de la DCT avec des tableaux de stockage, puis avec une méthode de type diviser pour régner | 6 h | Terminé |
+| Gestion des options en ligne de commande | Tous | Ajout des options `--outfile`, `--sample`, `--DCT` et `--progressive` pour contrôler le fichier de sortie, l’échantillonnage, la version de DCT utilisée et le mode d’encodage | 4 h | Terminé |
+| Gestion de l’échantillonnage | Tous | Gestion des facteurs d’échantillonnage h×v pour Y, Cb et Cr avec l’option `--sample` | 6 h | Terminé |
+| Encodage progressif | Tous | Ajout du mode JPEG progressif permettant d’encoder les coefficients en plusieurs passages au lieu d’un encodage séquentiel classique | 8 h | Terminé |
+| Tests unitaires et intégration | Tous | Tests avec images PGM/PPM, comparaison avec les sorties attendues, correction des erreurs CI | 10 h | Terminé |
+| Documentation README | Tous | Explication du pipeline, schéma des structures de données, avancement du projet | 3 h | Terminé |
