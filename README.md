@@ -79,7 +79,21 @@ C'est une métrique imparfaite qui ne capturé ni l'ILP du processeur ni les dé
 - Besoin de prendre l'air ? Le [Mont Rachais](https://fr.wikipedia.org/wiki/Mont_Rachais) est accessible à pieds depuis la salle E301 !
 - Un peu juste sur le projet à quelques heures de la deadline ? Le [Montrachet](https://www.vinatis.com/achat-vin-puligny-montrachet) peut faire passer l'envie à vos profs de vous mettre une tôle !
 
-## Répartition des tâches
+# Structures de Données 
+
+| Nom de la Structure | Attributs Principaux | Utilité |
+| :--- | :--- | :--- |
+| `format_zigzag` | `Y[8][64]`, `Cb[4][64]`, `Cr[4][64]` | Stocke les blocs après le parcours en zigzag.|
+| `RGB` | `uint8_t R, G, B` | Représentation classique d'un pixel en couleur.|
+| `YCbCr` | `double Y, Cb, Cr` | Représentation d'un pixel après conversion de l'espace de couleur.|
+| `Lecture` | `height`, `width`, `FILE* file`, `indice_debut` | Gère l'accès au fichier source et ses dimensions.|
+| `Bande` | `width`, `height`, `YCbCr *pixels` | Gère une portion de l'image (bande) chargée en mémoire.|
+| `HuffCode` | `uint16_t code`, `uint8_t length` | Paire code/longueur pour les tables de Huffman.|
+| `echantillonage` | `h1, v1, h2, v2, h3, v3` | Facteurs de sous-échantillonnage de la chrominance (ex: 4:2:0).|
+| `MCU` | `Y[8][8][8]`, `Cb[4][8][8]`, `Cr[4][8][8]` | Unité de Codage Minimale regroupant plusieurs blocs 8x8. |
+| `CoeffDCT` | `Y[8]`, `Cb[4]`, `Cr[4]` | Stocke les coefficients (souvent DC) après transformation.|
+| `bs` (Bitstream) | `FILE *file`, `uint8_t byte`, `int nb_bit` | Gère l'écriture ou la lecture au bit près dans le fichier.|
+| `Options` | `fichier_entrant`, `fichier_resultat`, `progressive` | Paramètres passés via la ligne de commande.|
 
 ## Répartition des tâches
 
