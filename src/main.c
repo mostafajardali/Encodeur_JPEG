@@ -91,6 +91,7 @@ static void afficher_aide_stderr(char *prog)
     fprintf(stderr,"  --progressive       mode progressive \n"    );
 }
 
+// creer le fichier de sortie s'il n'est pas chosis en options
 static char *nom_fichier_de_sortie_default(const char *fichier_entree)
 {
     const char *base = strrchr(fichier_entree, '/'); // on cherche la derniere occurence de "/" et on point dessous
@@ -123,9 +124,10 @@ static char *nom_fichier_de_sortie_default(const char *fichier_entree)
     return out;
 }
 
+//gerer l'option sample
 static echantillonage lire_sample(int argc, char **argv)
 {
-    echantillonage mode=mode_simple();
+    echantillonage mode=mode_simple(); //commencer par le mode simple ou tous vaut 1
    
      char *s =NULL;
 
@@ -133,7 +135,7 @@ static echantillonage lire_sample(int argc, char **argv)
     {
         if (strncmp(argv[i], "--sample=", 9) == 0)
         {
-            s = argv[i] + 9;
+            s = argv[i] + 9; //sauter --sample=
            
         }
     }
@@ -162,6 +164,7 @@ static echantillonage lire_sample(int argc, char **argv)
     return mode;
 }
 
+//gerer tous les options
 static Options lire_attribut(int argc, char **argv,uint8_t *choix_dct){
     Options attributs;
     attributs.fichier_entrant  = NULL;
@@ -241,6 +244,7 @@ static Options lire_attribut(int argc, char **argv,uint8_t *choix_dct){
 
 }
 
+// fonction principale qui parcourt les MCU et encode les coefficients JPEG
 void boucle_principal(HuffCode huff_DC_Y[256],HuffCode huff_AC_Y[256],HuffCode huff_DC_CbCr[256],
     int Ss,int cmp,int Se,bs *flux,HuffCode huff_AC_CbCr[256], int nb_mcu_x, int nb_mcu_y,int mcu_height,echantillonage mode,uint8_t choix,Lecture *res,bool scan_sequentiel){
         
