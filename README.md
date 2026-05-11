@@ -79,6 +79,13 @@ C'est une métrique imparfaite qui ne capturé ni l'ILP du processeur ni les dé
 - Besoin de prendre l'air ? Le [Mont Rachais](https://fr.wikipedia.org/wiki/Mont_Rachais) est accessible à pieds depuis la salle E301 !
 - Un peu juste sur le projet à quelques heures de la deadline ? Le [Montrachet](https://www.vinatis.com/achat-vin-puligny-montrachet) peut faire passer l'envie à vos profs de vous mettre une tôle !
 
+
+## Pipeline général de l’encodeur JPEG
+
+Le diagramme suivant présente l’architecture générale de notre encodeur JPEG. Le programme est organisé en plusieurs modules C, chacun responsable d’une étape précise de l’encodage : lecture de l’image, conversion en YCbCr, découpage en MCU, DCT, zigzag, quantification, codage Huffman, écriture du bitstream et génération des marqueurs JPEG.
+
+![Pipeline de l’encodeur JPEG](Diagramme.drawio.png)
+
 # Structures de Données 
 
 | Nom de la Structure | Attributs | Utilité |
