@@ -241,7 +241,7 @@ static Options lire_attribut(int argc, char **argv,uint8_t *choix_dct){
 
 }
 
-void zizi(HuffCode huff_DC_Y[256],HuffCode huff_AC_Y[256],HuffCode huff_DC_CbCr[256],
+void boucle_principal(HuffCode huff_DC_Y[256],HuffCode huff_AC_Y[256],HuffCode huff_DC_CbCr[256],
     int Ss,int cmp,int Se,bs *flux,HuffCode huff_AC_CbCr[256], int nb_mcu_x, int nb_mcu_y,int mcu_height,echantillonage mode,uint8_t choix,Lecture *res,bool scan_sequentiel){
         
     for (int y = 0; y < nb_mcu_y; y++)
@@ -423,7 +423,7 @@ int main(int argc, char **argv)
     bs flux;
     init_bitstream(out, &flux);
 
-    zizi(huff_DC_Y,huff_AC_Y,huff_DC_CbCr,0,0,63,&flux,huff_AC_CbCr,nb_mcu_x,nb_mcu_y,mcu_height,mode,choix,&res,scan_sequentiel);
+    boucle_principal(huff_DC_Y,huff_AC_Y,huff_DC_CbCr,0,0,63,&flux,huff_AC_CbCr,nb_mcu_x,nb_mcu_y,mcu_height,mode,choix,&res,scan_sequentiel);
 
     flush_bitstream(&flux);
     } 
@@ -438,7 +438,7 @@ int main(int argc, char **argv)
         pred_Cb = 0;
         pred_Cr = 0;
 
-        zizi(huff_DC_Y,huff_AC_Y,huff_DC_CbCr,0,0,0,&flux,huff_AC_CbCr,nb_mcu_x,nb_mcu_y,mcu_height,mode,choix,&res,scan_sequentiel);
+        boucle_principal(huff_DC_Y,huff_AC_Y,huff_DC_CbCr,0,0,0,&flux,huff_AC_CbCr,nb_mcu_x,nb_mcu_y,mcu_height,mode,choix,&res,scan_sequentiel);
 
         flush_bitstream(&flux);
 
@@ -452,7 +452,7 @@ int main(int argc, char **argv)
             
 
 
-             zizi(huff_DC_Y,huff_AC_Y,huff_DC_CbCr,1,1,63,&flux,huff_AC_CbCr,nb_mcu_x,nb_mcu_y,mcu_height,mode,choix,&res,scan_sequentiel);
+             boucle_principal(huff_DC_Y,huff_AC_Y,huff_DC_CbCr,1,1,63,&flux,huff_AC_CbCr,nb_mcu_x,nb_mcu_y,mcu_height,mode,choix,&res,scan_sequentiel);
      
     flush_bitstream(&flux);
         if (res.p6)
@@ -463,7 +463,7 @@ int main(int argc, char **argv)
             init_bitstream(out, &flux);
            
 
-          zizi(huff_DC_Y,huff_AC_Y,huff_DC_CbCr,1,2,63,&flux,huff_AC_CbCr,nb_mcu_x,nb_mcu_y,mcu_height,mode,choix,&res,scan_sequentiel);
+          boucle_principal(huff_DC_Y,huff_AC_Y,huff_DC_CbCr,1,2,63,&flux,huff_AC_CbCr,nb_mcu_x,nb_mcu_y,mcu_height,mode,choix,&res,scan_sequentiel);
 
             flush_bitstream(&flux);
 
@@ -473,7 +473,7 @@ int main(int argc, char **argv)
 
             
 
-            zizi(huff_DC_Y,huff_AC_Y,huff_DC_CbCr,1,3,63,&flux,huff_AC_CbCr,nb_mcu_x,nb_mcu_y,mcu_height,mode,choix,&res,scan_sequentiel);
+            boucle_principal(huff_DC_Y,huff_AC_Y,huff_DC_CbCr,1,3,63,&flux,huff_AC_CbCr,nb_mcu_x,nb_mcu_y,mcu_height,mode,choix,&res,scan_sequentiel);
 
             flush_bitstream(&flux);
         }
