@@ -112,20 +112,20 @@ Une fois cette première chaîne d’encodage fonctionnelle et testée, nous avo
 
 Nous avons également travaillé sur l’optimisation de la DCT avec plusieurs versions : une première version simple, une deuxième version utilisant des tableaux de stockage pour éviter certains recalculs, puis une troisième version plus optimisée utilisant une méthode de type diviser pour régner. Enfin, nous avons ajouté la gestion de l’échantillonnage et du mode progressif afin de prendre en charge davantage de cas d’encodage.
 
-| Tâche / module | Responsable(s) | Description | Temps estimé | Statut |
-|---|---|---|---|---|
-| Lecture PPM/PGM | Tous | Lecture du fichier image, récupération du type P5/P6, largeur, hauteur et pixels | 4 h | Terminé |
-| Conversion RGB vers YCbCr | Tous | Conversion des images couleur PPM en composantes Y, Cb et Cr | 3 h | Terminé |
-| Découpage en blocs 8×8 / MCU | Tous | Découpage de l’image en blocs 8×8, gestion des bords par duplication | 6 h | Terminé |
-| DCT version 1 | Tous | Application de la transformée en cosinus discrète sur chaque bloc 8×8 | 6 h | Terminé |
-| Quantification | Tous | Division des coefficients DCT par les tables de quantification | 3 h | Terminé |
-| Zig-zag | Tous | Réorganisation des coefficients dans l’ordre zig-zag | 2 h | Terminé |
-| Codage Huffman DC/AC | Tous | Codage différentiel DC, RLE des AC, génération des symboles Huffman | 8 h | Terminé |
-| Bitstream | Tous | Écriture bit à bit dans le fichier JPEG et byte stuffing après 0xFF | 5 h | Terminé |
-| Écriture des marqueurs JPEG | Tous | Écriture des sections JPEG : SOI, APP0, DQT, SOF0, DHT, SOS, EOI | 6 h | Terminé |
-| DCT versions 2 et 3 | Tous | Optimisation de la DCT avec des tableaux de stockage, puis avec une méthode de type diviser pour régner | 6 h | Terminé |
-| Gestion des options en ligne de commande | Tous | Ajout des options `--outfile`, `--sample`, `--DCT` et `--progressive` pour contrôler le fichier de sortie, l’échantillonnage, la version de DCT utilisée et le mode d’encodage | 4 h | Terminé |
-| Gestion de l’échantillonnage | Tous | Gestion des facteurs d’échantillonnage h×v pour Y, Cb et Cr avec l’option `--sample` | 6 h | Terminé |
-| Encodage progressif | Tous | Ajout du mode JPEG progressif permettant d’encoder les coefficients en plusieurs passages au lieu d’un encodage séquentiel classique | 8 h | Terminé |
-| Tests unitaires et intégration | Tous | Tests avec images PGM/PPM, comparaison avec les sorties attendues, correction des erreurs CI | 10 h | Terminé |
-| Documentation README | Tous | Explication du pipeline, schéma des structures de données, avancement du projet | 3 h | Terminé |
+| Tâche / module | Description | Temps estimé |
+|---|---|---|
+| Lecture PPM/PGM | Lecture du fichier image, récupération du type P5/P6, largeur, hauteur et pixels | 4 h |
+| Conversion RGB vers YCbCr | Conversion des images couleur PPM en composantes Y, Cb et Cr | 3 h |
+| Découpage en blocs 8×8 / MCU | Découpage de l’image en blocs 8×8, gestion des bords par duplication | 6 h |
+| DCT version 1 | Application de la transformée en cosinus discrète sur chaque bloc 8×8 | 6 h |
+| Quantification | Division des coefficients DCT par les tables de quantification | 3 h |
+| Zig-zag | Réorganisation des coefficients dans l’ordre zig-zag | 2 h |
+| Codage Huffman DC/AC | Codage différentiel DC, RLE des AC, génération des symboles Huffman | 8 h |
+| Bitstream | Écriture bit à bit dans le fichier JPEG et byte stuffing après 0xFF | 5 h |
+| Écriture des marqueurs JPEG | Écriture des sections JPEG : SOI, APP0, DQT, SOF0, DHT, SOS, EOI | 6 h |
+| DCT versions 2 et 3 | Optimisation de la DCT avec des tableaux de stockage, puis avec une méthode de type diviser pour régner | 6 h |
+| Gestion des options en ligne de commande | Ajout des options `--outfile`, `--sample`, `--DCT` et `--progressive` pour contrôler le fichier de sortie, l’échantillonnage, la version de DCT utilisée et le mode d’encodage | 4 h |
+| Gestion de l’échantillonnage | Gestion des facteurs d’échantillonnage h×v pour Y, Cb et Cr avec l’option `--sample` | 6 h |
+| Encodage progressif | Ajout du mode JPEG progressif permettant d’encoder les coefficients en plusieurs passages au lieu d’un encodage séquentiel classique | 8 h |
+| Tests unitaires et intégration | Tests avec images PGM/PPM, comparaison avec les sorties attendues, correction des erreurs CI | 10 h |
+| Documentation README | Explication du pipeline, schéma des structures de données, avancement du projet | 3 h |
