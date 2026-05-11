@@ -29,6 +29,7 @@ typedef struct
     char *fichier_entrant;
     char *fichier_resultat;
     bool progressive;
+    bool time;
 } Options;
 
 static echantillonage mode_simple()
@@ -77,6 +78,7 @@ static void afficher_aide_stdout(char *prog)
     printf("  --sample=HxV,HxV,HxV \n");
     printf("  --DCT=1|2|3        1:dct_optimal 2:dct_moyenne 3:dct_naive \n");
     printf("  --progressive       mode progressive \n");
+    printf(" --time                 afficher le temps d'execution du programme\n");
 }
 
 static void afficher_aide_stderr(char *prog)
@@ -88,6 +90,7 @@ static void afficher_aide_stderr(char *prog)
     fprintf(stderr, "  --sample=HxV,HxV,HxV \n");
     fprintf(stderr, "  --DCT=1|2|3        1:dct_optimal 2:dct_moyenne 3:dct_naive \n");
     fprintf(stderr, "  --progressive       mode progressive \n");
+    fprintf(stderr," --time            afficher le temps d'execution du programme\n");
 }
 
 // creer le fichier de sortie s'il n'est pas chosis en options
@@ -166,6 +169,7 @@ static Options lire_attribut(int argc, char **argv, uint8_t *choix_dct)
     attributs.fichier_entrant = NULL;
     attributs.fichier_resultat = NULL;
     attributs.progressive = false;
+    attributs.time=false;
     char *s = NULL;
     for (int i = 1; i < argc; i++)
     {
@@ -197,6 +201,11 @@ static Options lire_attribut(int argc, char **argv, uint8_t *choix_dct)
         {
 
             attributs.progressive = true;
+        }
+        else if (strcmp(argv[i], "--time") == 0)
+        {
+
+            attributs.time = true;
         }
         else
         {
@@ -479,8 +488,13 @@ int main(int argc, char **argv)
     free(huff_DC_Y);
 
     clock_t fin = clock();
-    double temps = (double)(fin - debut) / CLOCKS_PER_SEC;
-    printf("Temps d'exécution : %f secondes\n", temps);
+    if (opt.time)
+    {
+        double temps = (double)(fin - debut) / CLOCKS_PER_SEC;
+         printf("Temps d'exécution : %f secondes\n", temps);
+    }
+    
+    
 
     return EXIT_SUCCESS;
 }
