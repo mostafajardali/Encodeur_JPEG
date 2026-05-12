@@ -130,3 +130,27 @@ Nous avons également travaillé sur l’optimisation de la DCT avec plusieurs v
 | Encodage progressif | Ajout du mode JPEG progressif permettant d’encoder les coefficients en plusieurs passages au lieu d’un encodage séquentiel classique | 8 h |
 | Mesure du temps d’exécution | Ajout de l’option `--time` permettant d’afficher le temps total d’exécution du programme, afin de comparer les performances des différentes versions de la DCT | 1 h |
 | Documentation README | Explication du pipeline, schéma des structures de données, avancement du projet | 6 h |
+
+## Comparaison du temps d'exécution selon la version de DCT
+
+Afin de comparer les performances des différentes versions de la DCT, nous avons utilisé la même image d’entrée `biiiiiig.ppm` et le même échantillonnage `1x1,1x1,1x1`.
+
+Cela permet de comparer uniquement l’impact du choix de la DCT sur le temps d’exécution, en gardant les autres paramètres fixes.
+
+Commande utilisée :
+
+```bash
+./ppm2jpeg --outfile=out/out_biiiiig_dctX.jpg --sample=1x1,1x1,1x1 --DCT=X --time images/etu/biiiiiig.ppm
+```
+
+avec `X` égal à `1`, `2` ou `3`.
+
+| Image utilisée | Échantillonnage | Version de DCT | Temps d'exécution |
+|---|---|---|---|
+| `biiiiiig.ppm` | `1x1,1x1,1x1` | DCT version 1 | 7.091673 s |
+| `biiiiiig.ppm` | `1x1,1x1,1x1` | DCT version 2 | 22.916574 s |
+| `biiiiiig.ppm` | `1x1,1x1,1x1` | DCT version 3 | 60.962749 s |
+
+D’après ces mesures, la **DCT version 1** est la plus rapide dans ce test. La version 2 est environ trois fois plus lente que la version 1, tandis que la version 3 est nettement plus coûteuse en temps d’exécution sur cette image.
+
+Ces résultats montrent que l’optimisation théorique d’un algorithme ne garantit pas toujours un gain pratique immédiat. Le coût des appels de fonctions, des calculs intermédiaires ou de la structure du code peut parfois rendre une version supposée plus optimisée plus lente dans l’implémentation réelle.
