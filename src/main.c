@@ -30,6 +30,7 @@ typedef struct
     char *fichier_resultat;
     bool progressive;
     bool time;
+    bool stats;
 } Options;
 
 static echantillonage mode_simple()
@@ -79,6 +80,7 @@ static void afficher_aide_stdout(char *prog)
     printf("  --DCT=1|2|3        1:dct_optimal 2:dct_moyenne 3:dct_naive \n");
     printf("  --progressive       mode progressive \n");
     printf(" --time                 afficher le temps d'execution du programme\n");
+    printf(" --stats                affiche tous les statistique de l'encodage\n");
 }
 
 static void afficher_aide_stderr(char *prog)
@@ -91,6 +93,7 @@ static void afficher_aide_stderr(char *prog)
     fprintf(stderr, "  --DCT=1|2|3        1:dct_optimal 2:dct_moyenne 3:dct_naive \n");
     fprintf(stderr, "  --progressive       mode progressive \n");
     fprintf(stderr," --time            afficher le temps d'execution du programme\n");
+    fprintf(stderr," --stats                affiche tous les statistique de l'encodage\n");
 }
 
 // creer le fichier de sortie s'il n'est pas chosis en options
@@ -170,6 +173,7 @@ static Options lire_attribut(int argc, char **argv, uint8_t *choix_dct)
     attributs.fichier_resultat = NULL;
     attributs.progressive = false;
     attributs.time=false;
+    attributs.stats=false;
     char *s = NULL;
     for (int i = 1; i < argc; i++)
     {
@@ -206,6 +210,11 @@ static Options lire_attribut(int argc, char **argv, uint8_t *choix_dct)
         {
 
             attributs.time = true;
+        }
+        else if (strcmp(argv[i], "--stats") == 0)
+        {
+
+            attributs.stats = true;
         }
         else
         {
@@ -248,6 +257,62 @@ static Options lire_attribut(int argc, char **argv, uint8_t *choix_dct)
         fr = true;
     }
     return attributs;
+}
+
+long taille_fichier(char *nom_fichier){
+    FILE *f=fopen(nom_fichier,"rb");
+    if (f==NULL)
+    {
+        return -1;
+    }
+    fseek(f, 0, SEEK_END);
+    long taille = ftell(f);
+    fclose(f);
+
+    return taille;
+    
+}
+
+void afficher_stats(Options *opt, Lecture *res,echantillonage mode,uint8_t choix,int nb_mcu_x,int nb_mcu_y,double temps)
+{
+    int nb_mcu = nb_mcu_x * nb_mcu_y;
+
+    int y_blocks = nb_mcu * mode.h1 * mode.v1;
+    int blocs_Cb = res->p6 ? nb_mcu * mode.h2 * mode.v2 : 0;
+    int blocs_Cr = res->p6 ? nb_mcu * mode.h3 * mode.v3 : 0;
+
+    long size = taille_fichier(opt->fichier_resultat);
+
+    printf("\n***** JPEG encoder statistics *****\n");
+    printf("Input file       : %s\n", opt->fichier_entrant);
+    printf("Output file      : %s\n", opt->fichier_resultat);
+    printf("Image size       : %d x %d\n", res->width, res->height);
+    printf("Format           : %s\n", res->p6 ? "P6 image couleur" : "P5 image gris");
+    printf("Sampling         : %dx%d,%dx%d,%dx%d\n", mode.h1,mode.v1,mode.h2,mode.v2,mode.h3,mode.v3);
+    char *x=opt->progressive ? "progressive" : "mode sequentiel";
+    printf("Mode             : %s\n",x);
+
+    if (choix == 1) printf("DCT              : optimal\n");
+    else if (choix == 2) printf("DCT              : intermediate\n");
+    else printf("DCT              : naive\n");
+
+    printf("MCU size         : %d x %d\n", 8 * mode.h1, 8 * mode.v1);
+    printf("Nbrs de MCU    : %d x %d = %d\n", nb_mcu_x, nb_mcu_y, nb_mcu);
+    printf("Y blocks         : %d\n", y_blocks);
+
+    if (res->p6)
+    {
+        printf("Cb blocks        : %d\n", blocs_Cb);
+        printf("Cr blocks        : %d\n", blocs_Cr);
+    }
+
+    if (temps >= 0.0)
+        printf("Temps d'execution   : %.6f s\n", temps);
+
+    if (size >= 0)
+        printf("Output size      : %.2f KB\n", size / 1024.0);
+
+    printf("*************************************\n");
 }
 
 // fonction principale qui parcourt les MCU et encode les coefficients JPEG
@@ -474,9 +539,26 @@ int main(int argc, char **argv)
     }
 
     ecrire_EOI(out);
+    
+    clock_t fin = clock();
+    double temps = (double)(fin - debut) / CLOCKS_PER_SEC;
 
     fclose(out);
     fclose(res.file);
+
+    if (opt.stats || opt.time)
+    {
+       
+        if (opt.stats)
+        {
+            afficher_stats(&opt,&res,mode,choix, nb_mcu_x, nb_mcu_y,temps);
+        }
+        if (opt.time)
+        {
+             printf("Temps d'exécution : %f secondes\n", temps);
+        }
+        
+    }
 
     if (fr)
     {
@@ -487,12 +569,8 @@ int main(int argc, char **argv)
     free(huff_DC_CbCr);
     free(huff_DC_Y);
 
-    clock_t fin = clock();
-    if (opt.time)
-    {
-        double temps = (double)(fin - debut) / CLOCKS_PER_SEC;
-         printf("Temps d'exécution : %f secondes\n", temps);
-    }
+ 
+    
     
     
 
