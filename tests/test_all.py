@@ -347,7 +347,31 @@ SCENARII["cli"] = [
         "cmd": [exe, f"--outfile={bloated_invader}", str(invader)],
         "ref": str(invader),
         "out": str(invader_jpg)
-    }
+    },
+    {
+    "id": "Invader avec --stats",
+    "cmd": [
+        exe,
+        "--stats",
+        f"--outfile={out_dir}/invader-stats.jpg",
+        str(invader)
+    ],
+    "ref": str(invader),
+    "out": f"{out_dir}/invader-stats.jpg",
+    "expect_pattern": "JPEG encoder statistics|Image size|Number of MCU|Output size"
+},
+{
+    "id": "Zig-zag couleur avec --stats",
+    "cmd": [
+        exe,
+        "--stats",
+        f"--outfile={out_dir}/zig-zag-stats.jpg",
+        str(zz)
+    ],
+    "ref": str(zz),
+    "out": f"{out_dir}/zig-zag-stats.jpg",
+    "expect_pattern": "JPEG encoder statistics|Format.*P6|Y blocks|Cb blocks|Cr blocks"
+}
 ]
 
 SCENARII["cli"] += [
