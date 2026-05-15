@@ -555,7 +555,7 @@ int main(int argc, char **argv)
         }
         if (opt.time)
         {
-             printf("Temps d'exécution : %f secondes\n", temps);
+             printf("Temps d'exécution : %f seconde\n", temps);
         }
         
     }
