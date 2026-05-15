@@ -8,6 +8,9 @@ from itertools import product
 from skimage.metrics import structural_similarity as ssim
 import numpy as np
 from PIL import Image
+import tempfile, os
+
+
 
 
 logger = logging.getLogger(__name__)
@@ -22,6 +25,21 @@ zz = etu_dir/"zig-zag.ppm"
 invader_jpg =  out_dir/"invader.jpg"
 motif = "../out/"
 bloated_invader = f"{invader_jpg.parent}/" + motif * ((4095 - len(str(invader_jpg)))//len(motif)) + invader_jpg.name
+
+def make_bad_file(path: Path, content: bytes):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(content)
+    return path
+
+_truncated_pgm  = make_bad_file(out_dir/"bad_header.pgm",   b"P5 \n")
+_p3_file        = make_bad_file(out_dir/"bad_format.ppm",   b"P3\n2 2\n255\n255 0 0  0 255 0\n0 0 255  255 255 0\n")
+_trunc_p5       = make_bad_file(out_dir/"truncated_p5.pgm", b"P5\n4 4\n255\n" + bytes([128]*4))
+
+_trunc_p6       = make_bad_file(out_dir/"truncated_p6.ppm", b"P6\n4 4\n255\n" + bytes([128,0,0]*4))
+_single_pgm     = make_bad_file(out_dir/"single_row.pgm",   b"P5\n8 1\n255\n" + bytes(range(8)))
+_single_ppm     = make_bad_file(out_dir/"single_row.ppm",   b"P6\n8 1\n255\n" + bytes([r%256 for r in range(24)]))
+
+
 
 
 
@@ -434,6 +452,48 @@ s for s in scenarii_subsampling if s["should_succeed"]]
 
 SCENARII["se-illegal"] = [
 s for s in scenarii_subsampling if not s["should_succeed"]]
+
+SCENARII["ppm_errors"] = [
+    {
+        "id": "Fichier inexistant",
+        "cmd": [exe, str(out_dir/"does_not_exist.pgm")],
+        "should_succeed": False,
+    },
+    {
+        "id": "Header PGM tronqué",
+        "cmd": [exe, str(_truncated_pgm)],
+        "should_succeed": False,
+    },
+    {
+        "id": "Format P3 invalide",
+        "cmd": [exe, str(_p3_file)],
+        "should_succeed": False,
+    },
+    {
+        "id": "PGM P5 données tronquées",
+        "cmd": [exe, str(_trunc_p5)],
+        "should_succeed": False,
+    },
+    {
+        "id": "PPM P6 données tronquées",
+        "cmd": [exe, str(_trunc_p6)],
+        "should_succeed": False,
+    },
+    {
+        "id": "PGM une seule ligne (padding bande)",
+        "cmd": [exe, f"--outfile={out_dir}/single_row.jpg", str(_single_pgm)],
+        "ref": str(_single_pgm),
+        "out": str(out_dir/"single_row.jpg"),
+        "should_succeed": True,
+    },
+    {
+        "id": "PPM P6 une seule ligne (padding bande)",
+        "cmd": [exe, f"--outfile={out_dir}/single_row_color.jpg", str(_single_ppm)],
+        "ref": str(_single_ppm),
+        "out": str(out_dir/"single_row_color.jpg"),
+        "should_succeed": True,
+    },
+]
     
 @pytest.fixture
 def quality_check(request, add_metric):
