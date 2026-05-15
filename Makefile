@@ -27,7 +27,7 @@ TEST_SRCS = $(wildcard tests/test_*.c)
 TEST_BINS = $(TEST_SRCS:.c=.bin)
 DEPS 	  = $(OBJ_FILES:.o=.d) $(patsubst tests/%.c,$(OBJ_DIR)/%.d,$(TEST_SRCS))
 
-.PHONY: all debug tests perf clean realclean help
+.PHONY: all debug quick-check tests perf clean realclean help
 ##@ compilation
 all: CFLAGS  += -g -O2 -fsanitize=address --coverage $(ERR)
 all: LDFLAGS += -g -fsanitize=address --coverage
@@ -37,12 +37,16 @@ debug: CFLAGS  += -g -Og -fsanitize=address
 debug: LDFLAGS += -g -fsanitize=address 
 debug: clean $(TARGET) $(TEST_BINS) ##! Nettoie et recompile en mode debug, car gdb sans glitch c'est mieux
 
-tests: $(VENV_DEP) all ##! Compile et lance les tests
-	-$(PYTHON) -m pytest -k "test_c_unity or test_integration" #-n 4
+
+quick-check: $(VENV_DEP) all ##! Compile et lance les tests de base
+	$(PYTHON) -m pytest -k "test_c_unity or test_integration[cli]" 
+
+tests: $(VENV_DEP) all ##! Compile et lance une batterie complète de tests
+	$(PYTHON) -m pytest -k "test_c_unity or test_integration" -n auto
 
 perf: CFLAGS += -O3 -fno-omit-frame-pointer -ffast-math -march=native
-perf: clean $(TARGET) ##! Nettoie et recompile en mode perf (O3 sans instrumentation) et évalue la perf de votre bouzin
-	-$(PYTHON) -m pytest -k "test_performance or test_memory" 
+perf: clean $(VENV_DEP) $(TARGET) ##! Nettoie et recompile en mode perf (O3 sans instrumentation) et évalue la perf de votre bouzin
+	$(PYTHON) -m pytest -k "test_performance or test_memory" -n auto
 
 help:
 	@awk 'BEGIN {FS = ":.*##!"; printf "Usage: make \033[32m<commande>\033[0m \
