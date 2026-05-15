@@ -61,6 +61,7 @@ performance:
       gprof2dot -f callgrind callgrind.biiiiiig.out | dot -Tsvg -o report.svg || exit 1
       exit $PYTEST_EXIT_CODE
   artifacts:
+    when: always
     paths:
        - report.xml
        - report.svg
