@@ -34,6 +34,7 @@ def make_bad_file(path: Path, content: bytes):
 _truncated_pgm  = make_bad_file(out_dir/"bad_header.pgm",   b"P5 \n")
 _p3_file        = make_bad_file(out_dir/"bad_format.ppm",   b"P3\n2 2\n255\n255 0 0  0 255 0\n0 0 255  255 255 0\n")
 _trunc_p5       = make_bad_file(out_dir/"truncated_p5.pgm", b"P5\n4 4\n255\n" + bytes([128]*4))
+
 _trunc_p6       = make_bad_file(out_dir/"truncated_p6.ppm", b"P6\n4 4\n255\n" + bytes([128,0,0]*4))
 _single_pgm     = make_bad_file(out_dir/"single_row.pgm",   b"P5\n8 1\n255\n" + bytes(range(8)))
 _single_ppm     = make_bad_file(out_dir/"single_row.ppm",   b"P6\n8 1\n255\n" + bytes([r%256 for r in range(24)]))
