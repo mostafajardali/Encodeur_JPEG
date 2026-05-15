@@ -107,7 +107,7 @@ Le diagramme suivant présente l’architecture générale de notre encodeur JPE
 
 Au début du projet, nous avons choisi de développer une première version fonctionnelle de l’encodeur JPEG en mode séquentiel, sans gestion de l’échantillonnage. Cette version nous a permis de valider progressivement les principales étapes de l’encodage : lecture de l’image, conversion RGB vers YCbCr, découpage en blocs 8×8, DCT, quantification, zig-zag, codage Huffman, écriture du bitstream et génération du fichier JPEG final.
 
-Une fois cette première chaîne d’encodage fonctionnelle et testée, nous avons commencé à enrichir et améliorer notre implémentation. Nous avons ajouté plusieurs options en ligne de commande : l’option `--outfile` pour choisir le nom du fichier JPEG généré, l’option `--sample` pour choisir les facteurs d’échantillonnage des composantes Y, Cb et Cr, l’option `--DCT` pour sélectionner l’une des trois versions de la DCT, l’option `--progressive` pour encoder l’image en mode JPEG progressif au lieu du mode séquentiel classique, et l’option `--time` pour afficher le temps d’exécution du programme.
+Une fois cette première chaîne d’encodage fonctionnelle et testée, nous avons commencé à enrichir et améliorer notre implémentation. Nous avons ajouté plusieurs options en ligne de commande : l’option `--outfile` pour choisir le nom du fichier JPEG généré, l’option `--sample` pour choisir les facteurs d’échantillonnage des composantes Y, Cb et Cr, l’option `--DCT` pour sélectionner l’une des trois versions de la DCT, l’option `--progressive` pour encoder l’image en mode JPEG progressif au lieu du mode séquentiel classique, l’option `--time` pour afficher le temps d’exécution du programme et `--stats` pour afficher les statistiques de l'image(taille de l'image , nb_de_bloc_MCU, mode ,temps...) .
 
 Nous avons également travaillé sur l’optimisation de la DCT avec plusieurs versions : une première version simple, une deuxième version utilisant des tableaux de stockage pour éviter certains recalculs, puis une troisième version plus optimisée utilisant une méthode de type diviser pour régner. Enfin, nous avons ajouté la gestion de l’échantillonnage, du mode progressif et de l’affichage du temps d’exécution afin de prendre en charge davantage de cas d’encodage et d’évaluer plus facilement les performances de notre programme.
 
@@ -125,7 +125,7 @@ Nous avons également travaillé sur l’optimisation de la DCT avec plusieurs v
 | Bitstream | Écriture bit à bit dans le fichier JPEG et byte stuffing après 0xFF | 5 h |
 | Écriture des marqueurs JPEG | Écriture des sections JPEG : SOI, APP0, DQT, SOF0, DHT, SOS, EOI | 6 h |
 | DCT versions 2 et 3 | Optimisation de la DCT avec des tableaux de stockage, puis avec une méthode de type diviser pour régner | 8 h |
-| Gestion des options en ligne de commande | Ajout des options `--outfile`, `--sample`, `--DCT`, `--progressive` et `--time` pour contrôler le fichier de sortie, l’échantillonnage, la version de DCT utilisée, le mode d’encodage et l’affichage du temps d’exécution | 5 h |
+| Gestion des options en ligne de commande | Ajout des options `--outfile`, `--sample`, `--DCT`, `--progressive` , `--time` et `--stats`pour contrôler le fichier de sortie, l’échantillonnage, la version de DCT utilisée, le mode d’encodage , l’affichage du temps d’exécution et les statistiques de l'image| 5 h |
 | Gestion de l’échantillonnage | Gestion des facteurs d’échantillonnage h×v pour Y, Cb et Cr avec l’option `--sample` | 6 h |
 | Encodage progressif | Ajout du mode JPEG progressif permettant d’encoder les coefficients en plusieurs passages au lieu d’un encodage séquentiel classique | 8 h |
 | Mesure du temps d’exécution | Ajout de l’option `--time` permettant d’afficher le temps total d’exécution du programme, afin de comparer les performances des différentes versions de la DCT | 1 h |
@@ -133,7 +133,7 @@ Nous avons également travaillé sur l’optimisation de la DCT avec plusieurs v
 
 ## Comparaison du temps d'exécution selon la version de DCT
 
-Afin de comparer les performances des différentes versions de la DCT, nous avons utilisé la même image d’entrée `biiiiiig.ppm` et le même échantillonnage `1x1,1x1,1x1`.
+Afin de comparer les performances des différentes versions de la DCT, nous avons utilisé la même image d’entrée `biiiiiig.ppm` et le même échantillonnage `1x1,1x1,1x1` Sur mon pc personnel (wsl).
 
 Cela permet de comparer uniquement l’impact du choix de la DCT sur le temps d’exécution, en gardant les autres paramètres fixes.
 
