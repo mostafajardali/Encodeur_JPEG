@@ -40,6 +40,8 @@ _single_ppm     = make_bad_file(out_dir/"single_row.ppm",   b"P6\n8 1\n255\n" + 
 
 
 
+
+
 def pytest_error(message, command="", stdout="", stderr=""):
     """Formatage propre des erreurs pour l'étudiant."""
     command_str = " ".join(command)
