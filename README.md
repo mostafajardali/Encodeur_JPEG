@@ -133,7 +133,7 @@ Nous avons également travaillé sur l’optimisation de la DCT avec plusieurs v
 
 ## Comparaison du temps d'exécution selon la version de DCT
 
-Afin de comparer les performances des différentes versions de la DCT, nous avons utilisé la même image d’entrée `biiiiiig.ppm` et le même échantillonnage `1x1,1x1,1x1` Sur mon pc personnel (wsl).
+Afin de comparer les performances des différentes versions de la DCT, nous avons utilisé la même image d’entrée `biiiiiig.ppm` et le même échantillonnage `1x1,1x1,1x1` Sur mon pc personnel (msi).
 
 Cela permet de comparer uniquement l’impact du choix de la DCT sur le temps d’exécution, en gardant les autres paramètres fixes.
 
