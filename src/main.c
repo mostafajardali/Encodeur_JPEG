@@ -22,7 +22,7 @@ int pred_Y = 0;
 int pred_Cb = 0;
 int pred_Cr = 0;
 
-bool fr = false; // c'est pour faire free si on a utiliser le fonction nom_fichier_de_sortie_default (malloc)
+bool fr = false; // c'est pour faire free si on a utilisé le fonction nom_fichier_de_sortie_default (malloc)
 
 typedef struct
 {
@@ -92,8 +92,8 @@ static void afficher_aide_stderr(char *prog)
     fprintf(stderr, "  --sample=HxV,HxV,HxV \n");
     fprintf(stderr, "  --DCT=1|2|3        1:dct_optimal 2:dct_moyenne 3:dct_naive \n");
     fprintf(stderr, "  --progressive       mode progressive \n");
-    fprintf(stderr," --time            afficher le temps d'execution du programme\n");
-    fprintf(stderr," --stats                affiche tous les statistique de l'encodage\n");
+    fprintf(stderr, " --time            afficher le temps d'execution du programme\n");
+    fprintf(stderr, " --stats                affiche tous les statistique de l'encodage\n");
 }
 
 // creer le fichier de sortie s'il n'est pas chosis en options
@@ -172,8 +172,8 @@ static Options lire_attribut(int argc, char **argv, uint8_t *choix_dct)
     attributs.fichier_entrant = NULL;
     attributs.fichier_resultat = NULL;
     attributs.progressive = false;
-    attributs.time=false;
-    attributs.stats=false;
+    attributs.time = false;
+    attributs.stats = false;
     char *s = NULL;
     for (int i = 1; i < argc; i++)
     {
@@ -259,9 +259,10 @@ static Options lire_attribut(int argc, char **argv, uint8_t *choix_dct)
     return attributs;
 }
 
-long taille_fichier(char *nom_fichier){
-    FILE *f=fopen(nom_fichier,"rb");
-    if (f==NULL)
+long taille_fichier(char *nom_fichier)
+{
+    FILE *f = fopen(nom_fichier, "rb");
+    if (f == NULL)
     {
         return -1;
     }
@@ -270,10 +271,9 @@ long taille_fichier(char *nom_fichier){
     fclose(f);
 
     return taille;
-    
 }
 
-void afficher_stats(Options *opt, Lecture *res,echantillonage mode,uint8_t choix,int nb_mcu_x,int nb_mcu_y,double temps)
+void afficher_stats(Options *opt, Lecture *res, echantillonage mode, uint8_t choix, int nb_mcu_x, int nb_mcu_y, double temps)
 {
     int nb_mcu = nb_mcu_x * nb_mcu_y;
 
@@ -288,13 +288,16 @@ void afficher_stats(Options *opt, Lecture *res,echantillonage mode,uint8_t choix
     printf("Output file      : %s\n", opt->fichier_resultat);
     printf("Image size       : %d x %d\n", res->width, res->height);
     printf("Format           : %s\n", res->p6 ? "P6 image couleur" : "P5 image gris");
-    printf("Sampling         : %dx%d,%dx%d,%dx%d\n", mode.h1,mode.v1,mode.h2,mode.v2,mode.h3,mode.v3);
-    char *x=opt->progressive ? "progressive" : "mode sequentiel";
-    printf("Mode             : %s\n",x);
+    printf("Sampling         : %dx%d,%dx%d,%dx%d\n", mode.h1, mode.v1, mode.h2, mode.v2, mode.h3, mode.v3);
+    char *x = opt->progressive ? "progressive" : "mode sequentiel";
+    printf("Mode             : %s\n", x);
 
-    if (choix == 1) printf("DCT              : optimal\n");
-    else if (choix == 2) printf("DCT              : intermediate\n");
-    else printf("DCT              : naive\n");
+    if (choix == 1)
+        printf("DCT              : optimal\n");
+    else if (choix == 2)
+        printf("DCT              : intermediate\n");
+    else
+        printf("DCT              : naive\n");
 
     printf("MCU size         : %d x %d\n", 8 * mode.h1, 8 * mode.v1);
     printf("Nbrs de MCU    : %d x %d = %d\n", nb_mcu_x, nb_mcu_y, nb_mcu);
@@ -539,7 +542,7 @@ int main(int argc, char **argv)
     }
 
     ecrire_EOI(out);
-    
+
     clock_t fin = clock();
     double temps = (double)(fin - debut) / CLOCKS_PER_SEC;
 
@@ -548,16 +551,15 @@ int main(int argc, char **argv)
 
     if (opt.stats || opt.time)
     {
-       
+
         if (opt.stats)
         {
-            afficher_stats(&opt,&res,mode,choix, nb_mcu_x, nb_mcu_y,temps);
+            afficher_stats(&opt, &res, mode, choix, nb_mcu_x, nb_mcu_y, temps);
         }
         if (opt.time)
         {
-             printf("Temps d'exécution : %f seconde\n", temps);
+            printf("Temps d'exécution : %f seconde\n", temps);
         }
-        
     }
 
     if (fr)
@@ -568,11 +570,6 @@ int main(int argc, char **argv)
     free(huff_AC_Y);
     free(huff_DC_CbCr);
     free(huff_DC_Y);
-
- 
-    
-    
-    
 
     return EXIT_SUCCESS;
 }

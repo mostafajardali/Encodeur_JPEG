@@ -5,71 +5,73 @@
 #include <stdlib.h>
 #include <stdbool.h>
 
+/*Ce module assure la lecture et la transformation des images (couleur P6 ou niveaux de gris P5) du format RGB au format YCbCr.
+ */
 
+void lecture_header(Lecture *lecture, char *image)
+{
+    FILE *file_image = fopen(image, "rb");
 
-void lecture_header(Lecture *lecture,char* image){
-        FILE *file_image = fopen(image, "rb");
+    char p[3];
+    int maxval;
 
-    
-        char p[3];
-        int maxval;
-    
-        if (!file_image)
-        {
-            
-            fprintf(stderr, "Erreur ouverture de fichier\n");
-            exit(EXIT_FAILURE);
-        }
-        
+    if (!file_image)
+    {
 
-        if (fscanf(file_image, "%2s %d %d %d", p, &(lecture->width),&(lecture->height), &maxval) != 4)
-        {
-            fprintf(stderr, "Erreur\n");
-            fclose(file_image);
-            exit(EXIT_FAILURE);
-        }
+        fprintf(stderr, "Erreur ouverture de fichier\n");
+        exit(EXIT_FAILURE);
+    }
 
-        lecture->p6 = strcmp(p, "P6") == 0;
-        
+    if (fscanf(file_image, "%2s %d %d %d", p, &(lecture->width), &(lecture->height), &maxval) != 4)
+    {
+        fprintf(stderr, "Erreur\n");
+        fclose(file_image);
+        exit(EXIT_FAILURE);
+    }
 
-        if (strcmp(p, "P6") == 0)
-        {
-            lecture->p6=1;
-        }else if (strcmp(p, "P5")==0)
-        {
-            lecture->p6=0;
-        }else{
-            fprintf(stderr, "Fichier invalide\n");
-            fclose(file_image);
-            exit(EXIT_FAILURE);
-        }
-        fgetc(file_image);
-        lecture->file=file_image;
-        lecture->indice_debut=ftell(file_image);
+    lecture->p6 = strcmp(p, "P6") == 0;
 
-
-
+    if (strcmp(p, "P6") == 0)
+    {
+        lecture->p6 = 1;
+    }
+    else if (strcmp(p, "P5") == 0)
+    {
+        lecture->p6 = 0;
+    }
+    else
+    {
+        fprintf(stderr, "Fichier invalide\n");
+        fclose(file_image);
+        exit(EXIT_FAILURE);
+    }
+    fgetc(file_image);
+    lecture->file = file_image;
+    lecture->indice_debut = ftell(file_image);
 }
 
-Bande transformation(Lecture *lecture, int y_depart, int hauteur_bande){
+Bande transformation(Lecture *lecture, int y_depart, int hauteur_bande)
+{
     int nbr_bytes;
     Bande res;
     res.height = hauteur_bande;
-    res.width=lecture->width;
+    res.width = lecture->width;
     if (lecture->p6)
     {
-        nbr_bytes=3;
-    }else{
-        nbr_bytes=1;
+        nbr_bytes = 3;
+    }
+    else
+    {
+        nbr_bytes = 1;
     }
 
     res.pixels = malloc(sizeof(YCbCr) * res.width * res.height);
     if (res.pixels == NULL)
-        {
-            fprintf(stderr, "Erreur malloc \n");
-            exit(EXIT_FAILURE);
-        }
-for (int i = 0; i < hauteur_bande; i++)
+    {
+        fprintf(stderr, "Erreur malloc \n");
+        exit(EXIT_FAILURE);
+    }
+    for (int i = 0; i < hauteur_bande; i++)
     {
         int y = y_depart + i;
 
@@ -102,7 +104,7 @@ for (int i = 0; i < hauteur_bande; i++)
 
                 res.pixels[i * res.width + x].Y = 0.299 * pixel.R + 0.587 * pixel.G + 0.114 * pixel.B;
                 res.pixels[i * res.width + x].Cb = -0.1687 * pixel.R - 0.3313 * pixel.G + 0.5 * pixel.B + 128;
-                res.pixels[i * res.width + x].Cr= 0.5 * pixel.R - 0.4187 * pixel.G - 0.0813 * pixel.B + 128;
+                res.pixels[i * res.width + x].Cr = 0.5 * pixel.R - 0.4187 * pixel.G - 0.0813 * pixel.B + 128;
             }
             else
             {
@@ -123,9 +125,4 @@ for (int i = 0; i < hauteur_bande; i++)
     }
 
     return res;
-    
 }
-
-
-
-      
