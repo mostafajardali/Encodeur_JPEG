@@ -8,6 +8,10 @@
 
 #define PI 3.14159265358979323846
 
+/*Ce fichier regroupe les fonctions de calcul de la DCT (naïve, intermédiaire et optimisée) appliquées aux blocs d'une MCU.
+Il effectue le décalage initial de niveau (-128) et traite les composantes de luminance et de chrominance selon le facteur d'échantillonnage choisi.
+*/
+
 double tab_cos_a[8];
 double tab_cos_b[8];
 
@@ -54,7 +58,7 @@ void dct_unidim(double *entree, double *sortie)
 // La fonction DCT bidimensionnelle
 void dct_bidim(double bloc[8][8])
 {
-    double M[8][8]; // Matrice intermédiaire
+    double M[8][8]; // Matrice intermédiaire utilisée lors des calculs
     double entree[8];
     double sortie[8];
 
